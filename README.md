@@ -120,9 +120,11 @@ Antes de enviar tu primera factura de prueba a la AEAT:
 
 ---
 
-## Desarrollo local y Licencia
+## Desarrollo local, vigilancia AEAT y Licencia
 ```bash
 npm install && npm run build && npm test
+npm run check-updates   # Comprueba SHA-256 contra las 9 fuentes oficiales de la AEAT
 ```
+- **Vigilancia automática semanal:** GitHub Actions ejecuta `check-aeat-updates.yml` cada lunes y abre un Issue automáticamente si la AEAT modifica algún PDF, XSD, WSDL o `errores.properties`.
 - **100% Local (`stdio`):** ningún dato fiscal, NIF ni código sale de tu máquina.
 - Código bajo licencia **MIT**. Datasets y esquemas derivados de documentación pública oficial de la **AEAT** (VERI\*FACTU y SPFE).
