@@ -126,7 +126,7 @@ function normalizeText(value: string): string {
 
 const server = new McpServer({
   name: "verifactu-mcp",
-  version: "1.2.0",
+  version: "1.3.0",
 });
 
 // 1. search_verifactu_faqs
@@ -640,6 +640,87 @@ server.tool(
   })
 );
 
+// 14. onboarding_verifactu
+server.tool(
+  "onboarding_verifactu",
+  "Guía de inicio paso a paso (onboarding) para el agente y el desarrollador: devuelve los requisitos previos, preguntas mínimas de arranque y el orden exacto de tools a usar según el tipo de proyecto.",
+  {
+    profile: z
+      .enum(["saas_erp", "software_propio", "integracion_spfe", "auditoria"])
+      .optional()
+      .default("saas_erp")
+      .describe("Tipo de proyecto: 'saas_erp' (software comercial/multi-cliente), 'software_propio' (ERP interno), 'integracion_spfe' (factura electrónica B2B UBL) o 'auditoria'."),
+  },
+  async ({ profile }) => {
+    const onboarding = {
+      profile,
+      quick_start_for_agent: [
+        "1. Pide al dev solo 4 datos básicos: (a) si es VERI*FACTU, NO VERI*FACTU o dual; (b) si es multi-cliente (multi-OEF); (c) territorio fiscal (IVA/IGIC/IPSI); (d) si además necesita SPFE B2B (UBL).",
+        "2. Ejecuta `get_verifactu_deadlines` y `check_sif_architecture` para fijar el alcance y riesgos antes de escribir código.",
+        "3. Usa las tools deterministas (`calculate_verifactu_hash`, `generate_verifactu_qr_url`, `validate_invoice_breakdown`, `check_verifactu_xsd_field`) en lugar de calcular hashes o validar reglas de memoria.",
+        "4. Cuando haya errores de envío SOAP, consulta `lookup_verifactu_error` con el código exacto AEAT.",
+      ],
+      prerequisites_for_dev: [
+        "Certificado electrónico cualificado de pruebas/producción (o adhesión al Convenio de Colaboración Social 17 si remites en nombre de clientes — FAQ-15).",
+        "Acceso al entorno de preproducción de la AEAT (`prewww1.aeat.es` / `prewww2.aeat.es`) para pruebas SOAP y QR.",
+        "Definir `IdSistemaInformatico` (2 caracteres, ej. 'VF'), `Version` y `NumeroInstalacion` único por instancia (FAQ-03).",
+        "Base de datos con secuencia de numeración inmutable y sin duplicados por obligado tributario (NIF + serie/número + fecha — FAQ-05).",
+        "Reloj sincronizado (NTP) con huso horario ISO-8601 (`+01:00` / `+02:00` / Canarias `Z` o `+00:00`) para `FechaHoraHusoGenRegistro`.",
+      ],
+      step_by_step_roadmap: [
+        {
+          step: 1,
+          title: "Confirmar plazos y modalidad",
+          dev_action: "Decidir modalidad VERI*FACTU (recomendada) vs. NO VERI*FACTU (requiere firma XAdES + Registro de Eventos).",
+          agent_tool: "get_verifactu_deadlines",
+        },
+        {
+          step: 2,
+          title: "Validar arquitectura del software (SIF)",
+          dev_action: "Revisar multi-OEF, borradores/proformas, importación y representación.",
+          agent_tool: "check_sif_architecture",
+        },
+        {
+          step: 3,
+          title: "Diseñar campos XML y desgloses fiscales",
+          dev_action: "Mapear facturas a `SuministroInformacion.xsd` y comprobar `ImporteTotal` (sin restar IRPF ni sumar suplidos).",
+          agent_tool: "lookup_verifactu_codelist + check_verifactu_xsd_field + validate_invoice_breakdown",
+        },
+        {
+          step: 4,
+          title: "Implementar huella SHA-256 encadenada y QR tributario",
+          dev_action: "Generar cadena canónica UTF-8, encadenar con huella anterior y pintar QR 30–40mm con leyenda oficial.",
+          agent_tool: "calculate_verifactu_hash + generate_verifactu_qr_url",
+        },
+        {
+          step: 5,
+          title: "Probar en preproducción y manejar errores/rectificativas",
+          dev_action: "Enviar lotes de prueba, gestionar rechazos/subsanaciones y flujo de rectificativas (R1–R5) / anulaciones.",
+          agent_tool: "lookup_verifactu_error + resolve_invoice_error_procedure",
+        },
+        {
+          step: 6,
+          title: "Cerrar cumplimiento (Declaración Responsable + SPFE opcional)",
+          dev_action:
+            profile === "integracion_spfe"
+              ? "Integrar `SendInvoice.wsdl` / `ValidationInvoice.wsdl` en UBL y estados de cobro/pago del Anexo II."
+              : "Incrustar la Declaración Responsable en cada versión del SIF y, si aplica B2B, preparar SPFE (UBL).",
+          agent_tool:
+            profile === "integracion_spfe"
+              ? "lookup_spfe_rules_and_services + get_spfe_ubl_example"
+              : "generate_declaracion_responsable + lookup_spfe_rules_and_services",
+        },
+      ],
+      next_recommended_prompt:
+        "Empieza ejecutando `check_sif_architecture` con los datos de mi proyecto o pégame una factura de ejemplo para validar hash, QR e ImporteTotal.",
+    };
+
+    return {
+      content: [{ type: "text", text: JSON.stringify(onboarding, null, 2) }],
+    };
+  }
+);
+
 // MCP Resources
 server.resource(
   "verifactu-faqs-catalog",
@@ -822,7 +903,59 @@ server.resource(
   })
 );
 
+server.resource(
+  "verifactu-onboarding",
+  "verifactu://onboarding",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: `# Onboarding rápido VERI*FACTU + SPFE (para Agentes y Devs)
+
+## Qué necesita el desarrollador antes de empezar
+1. **Certificado electrónico cualificado** (o Convenio de Colaboración Social 17 si remite por clientes).
+2. **Identificador de SIF** (\`IdSistemaInformatico\` de 2 caracteres + \`Version\` + \`NumeroInstalacion\`).
+3. **Numeración sin duplicados** por obligado tributario (NIF + serie/número + fecha).
+4. **Reloj sincronizado (NTP)** con huso horario ISO-8601 (\`+01:00\` / \`+02:00\`).
+
+## Orden recomendado de tools para el agente
+1. \`onboarding_verifactu\` → Checklist personalizado según tipo de proyecto.
+2. \`get_verifactu_deadlines\` → Confirmar fechas límite (obligatoriedad 06/10/2028).
+3. \`check_sif_architecture\` → Detectar riesgos de arquitectura (multi-OEF, borradores, importación).
+4. \`lookup_verifactu_codelist\` + \`check_verifactu_xsd_field\` → Validar campos contra \`SuministroInformacion.xsd\`.
+5. \`validate_invoice_breakdown\` + \`calculate_verifactu_hash\` + \`generate_verifactu_qr_url\` → Verificar cálculos, huella SHA-256 y QR.
+6. \`lookup_verifactu_error\` + \`resolve_invoice_error_procedure\` → Depurar errores SOAP y rectificativas.
+7. \`generate_declaracion_responsable\` → Generar la Declaración Responsable del SIF.
+8. \`lookup_spfe_rules_and_services\` + \`get_spfe_ubl_example\` → Añadir factura electrónica B2B (SPFE UBL).
+`,
+      },
+    ],
+  })
+);
+
 // MCP Prompts
+server.prompt(
+  "empezar-con-verifactu",
+  "Onboarding guiado paso a paso para arrancar una integración de VERI*FACTU / SPFE desde cero.",
+  {
+    profile: z
+      .enum(["saas_erp", "software_propio", "integracion_spfe", "auditoria"])
+      .optional()
+      .describe("Tipo de proyecto a iniciar."),
+  },
+  ({ profile }) => ({
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: `Quiero empezar a implementar VERI*FACTU${profile ? ` (perfil: ${profile})` : ""}. Ejecuta primero \`onboarding_verifactu\`, dime de forma clara y ordenada qué requisitos previos necesito tener listos y hazme las 4 preguntas mínimas para arrancar el Paso 1.`,
+        },
+      },
+    ],
+  })
+);
 server.prompt(
   "auditar-sif-verifactu",
   "Flujo guiado para auditar un repositorio de software de facturación contra RD 1007/2023, OM HAC/1177/2024 y las 27 FAQs oficiales de la AEAT.",

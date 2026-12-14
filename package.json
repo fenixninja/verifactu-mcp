@@ -1,7 +1,7 @@
 {
   "name": "verifactu-mcp",
-  "version": "1.2.0",
-  "description": "Servidor MCP 100% local y determinista para VERI*FACTU / RRSIF y Facturación Electrónica SPFE (RD 1007/2023, OM HAC/1177/2024, 27 FAQs AEAT v1.4, 247 códigos de error SOAP, XSD/WSDL oficiales y SPFE UBL): 13 tools deterministas, 7 MCP resources y 2 prompts.",
+  "version": "1.3.0",
+  "description": "Servidor MCP 100% local y determinista para VERI*FACTU / RRSIF y Facturación Electrónica SPFE (RD 1007/2023, OM HAC/1177/2024, 27 FAQs AEAT v1.4, 247 códigos de error SOAP, XSD/WSDL oficiales y SPFE UBL): 14 tools deterministas (incl. onboarding), 8 MCP resources y 3 prompts.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

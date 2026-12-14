@@ -54,13 +54,13 @@ try {
   assert.equal(init.serverInfo.name, "verifactu-mcp");
 
   const tools = await rpc("tools/list");
-  assert.equal(tools.tools.length, 13, `Expected 13 tools, got ${tools.tools.length}`);
+  assert.equal(tools.tools.length, 14, `Expected 14 tools, got ${tools.tools.length}`);
 
   const prompts = await rpc("prompts/list");
-  assert.equal(prompts.prompts.length, 2, `Expected 2 prompts, got ${prompts.prompts.length}`);
+  assert.equal(prompts.prompts.length, 3, `Expected 3 prompts, got ${prompts.prompts.length}`);
 
   const resources = await rpc("resources/list");
-  assert.ok(resources.resources.length >= 6, "Expected at least 6 static resources");
+  assert.ok(resources.resources.length >= 7, "Expected at least 7 static resources");
 
   // Test FAQ search
   const faqRes = await rpc("tools/call", {
@@ -159,6 +159,17 @@ try {
   });
   const ublJson = JSON.parse(ublRes.content[0].text);
   assert.ok(ublJson.ubl_xml.includes("Invoice"));
+
+  // Test onboarding tool & resource
+  const onbRes = await rpc("tools/call", {
+    name: "onboarding_verifactu",
+    arguments: { profile: "saas_erp" },
+  });
+  const onbJson = JSON.parse(onbRes.content[0].text);
+  assert.equal(onbJson.step_by_step_roadmap.length, 6);
+
+  const onbResource = await rpc("resources/read", { uri: "verifactu://onboarding" });
+  assert.ok(onbResource.contents[0].text.includes("Onboarding"));
 
   console.log(
     `[PASS] verifactu-mcp v${init.serverInfo.version}: ${tools.tools.length} tools, ${prompts.prompts.length} prompts, ${resources.resources.length} static resources + verifactu://faqs/{number} verified.`
