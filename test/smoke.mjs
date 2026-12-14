@@ -54,13 +54,13 @@ try {
   assert.equal(init.serverInfo.name, "verifactu-mcp");
 
   const tools = await rpc("tools/list");
-  assert.equal(tools.tools.length, 10, `Expected 10 tools, got ${tools.tools.length}`);
+  assert.equal(tools.tools.length, 13, `Expected 13 tools, got ${tools.tools.length}`);
 
   const prompts = await rpc("prompts/list");
   assert.equal(prompts.prompts.length, 2, `Expected 2 prompts, got ${prompts.prompts.length}`);
 
   const resources = await rpc("resources/list");
-  assert.ok(resources.resources.length >= 4, "Expected at least 4 static resources");
+  assert.ok(resources.resources.length >= 6, "Expected at least 6 static resources");
 
   // Test FAQ search
   const faqRes = await rpc("tools/call", {
@@ -135,6 +135,30 @@ try {
   });
   const xsdJson = JSON.parse(xsdRes.content[0].text);
   assert.equal(xsdJson.valid, true);
+
+  // Test VeriFactu SOAP error lookup
+  const errRes = await rpc("tools/call", {
+    name: "lookup_verifactu_error",
+    arguments: { code: "4102" },
+  });
+  const errJson = JSON.parse(errRes.content[0].text);
+  assert.equal(errJson.total_matches, 1);
+  assert.equal(errJson.errors[0].severity, "rechazo_envio");
+
+  // Test SPFE catalog & UBL example
+  const spfeRes = await rpc("tools/call", {
+    name: "lookup_spfe_rules_and_services",
+    arguments: { include_lifecycle: true },
+  });
+  const spfeJson = JSON.parse(spfeRes.content[0].text);
+  assert.equal(spfeJson.wsdl_services.length, 9);
+
+  const ublRes = await rpc("tools/call", {
+    name: "get_spfe_ubl_example",
+    arguments: {},
+  });
+  const ublJson = JSON.parse(ublRes.content[0].text);
+  assert.ok(ublJson.ubl_xml.includes("Invoice"));
 
   console.log(
     `[PASS] verifactu-mcp v${init.serverInfo.version}: ${tools.tools.length} tools, ${prompts.prompts.length} prompts, ${resources.resources.length} static resources + verifactu://faqs/{number} verified.`

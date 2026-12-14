@@ -22222,12 +22222,18 @@ var xsdTypesData = JSON.parse(
 var registroDesignData = JSON.parse(
   readFileSync(join(DATA_DIR, "registro_design.json"), "utf-8")
 );
+var verifactuErrorsData = JSON.parse(
+  readFileSync(join(DATA_DIR, "verifactu_errors.json"), "utf-8")
+);
+var spfeCatalogData = JSON.parse(
+  readFileSync(join(DATA_DIR, "spfe_catalog.json"), "utf-8")
+);
 function normalizeText(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 var server = new McpServer({
   name: "verifactu-mcp",
-  version: "1.1.0"
+  version: "1.2.0"
 });
 server.tool(
   "search_verifactu_faqs",
@@ -22575,6 +22581,108 @@ server.tool(
     };
   }
 );
+server.tool(
+  "lookup_verifactu_error",
+  "Busca por c\xF3digo exacto (ej. '4102', '1100', '2000', '3000') o palabra clave en los 247 c\xF3digos de error oficiales del servicio SOAP VERI*FACTU (AEAT errores.properties), indicando severidad y acci\xF3n recomendada.",
+  {
+    code: external_exports.string().optional().describe("C\xF3digo num\xE9rico de error AEAT (ej. '4102')."),
+    query: external_exports.string().optional().describe("Palabra clave en la descripci\xF3n del error (ej. 'huella', 'certificado', 'NIF', 'cuota')."),
+    severity: external_exports.enum(["all", "rechazo_envio", "rechazo_registro", "aceptado_con_errores"]).optional().default("all").describe("Filtrar por severidad del error.")
+  },
+  async ({ code, query, severity }) => {
+    let matches = verifactuErrorsData.errors;
+    if (severity !== "all") {
+      matches = matches.filter((e) => e.severity === severity);
+    }
+    if (code && code.trim().length > 0) {
+      const c = code.trim();
+      matches = matches.filter((e) => e.code === c || e.code.includes(c));
+    }
+    if (query && query.trim().length > 0) {
+      const q = normalizeText(query.trim());
+      matches = matches.filter((e) => normalizeText(`${e.code} ${e.message} ${e.category_label}`).includes(q));
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              source: verifactuErrorsData.source,
+              total_catalog_errors: verifactuErrorsData.total_errors,
+              total_matches: matches.length,
+              returned: Math.min(matches.length, 20),
+              errors: matches.slice(0, 20)
+            },
+            null,
+            2
+          )
+        }
+      ]
+    };
+  }
+);
+server.tool(
+  "lookup_spfe_rules_and_services",
+  "Consulta la Soluci\xF3n P\xFAblica de Facturaci\xF3n Electr\xF3nica (SPFE / Ley Crea y Crece): los 9 WSDL oficiales, el ciclo de estados de pago/cobro/rechazo/impago (Anexo II UBL) y b\xFAsqueda en las 114 reglas de negocio/validaci\xF3n SPFE.",
+  {
+    query: external_exports.string().optional().describe("C\xF3digo de regla (ej. 'BR-ES', 'BR-CO') o palabra clave a buscar en las reglas de negocio SPFE."),
+    include_lifecycle: external_exports.boolean().optional().default(true).describe("Incluir el ciclo oficial de estados de pago/cobro/rechazo/impago.")
+  },
+  async ({ query, include_lifecycle }) => {
+    let rules = spfeCatalogData.business_rules;
+    if (query && query.trim().length > 0) {
+      const q = normalizeText(query.trim());
+      rules = rules.filter((r) => normalizeText(`${r.code} ${r.source} ${r.description}`).includes(q));
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              source: spfeCatalogData.source,
+              standard: spfeCatalogData.standard,
+              wsdl_services: spfeCatalogData.wsdl_services,
+              payment_status_lifecycle: include_lifecycle ? spfeCatalogData.payment_status_lifecycle : void 0,
+              total_rules_matched: rules.length,
+              rules: rules.slice(0, 25)
+            },
+            null,
+            2
+          )
+        }
+      ]
+    };
+  }
+);
+server.tool(
+  "get_spfe_ubl_example",
+  "Devuelve el ejemplo oficial de factura electr\xF3nica UBL (factura.xml) publicado por la AEAT para la SPFE junto con los endpoints WSDL asociados.",
+  {},
+  async () => ({
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(
+          {
+            source: spfeCatalogData.source,
+            standard: spfeCatalogData.standard,
+            recommended_wsdls: [
+              "SendInvoice.wsdl (env\xEDo de factura electr\xF3nica UBL)",
+              "ValidationInvoice.wsdl (validaci\xF3n previa sint\xE1ctica/sem\xE1ntica)",
+              "CustomerInvoiceEvents.wsdl (aceptaci\xF3n, rechazo y pago por el cliente)",
+              "SupplierInvoiceEvents.wsdl (cobro e impago por el proveedor)"
+            ],
+            ubl_xml: spfeCatalogData.ubl_example_xml
+          },
+          null,
+          2
+        )
+      }
+    ]
+  })
+);
 server.resource(
   "verifactu-faqs-catalog",
   "verifactu://faqs/catalog",
@@ -22694,6 +22802,59 @@ server.resource(
             source: xsdTypesData.source,
             total_simple_types: xsdTypesData.total_simple_types,
             type_names: Object.keys(xsdTypesData.types).sort()
+          },
+          null,
+          2
+        )
+      }
+    ]
+  })
+);
+server.resource(
+  "verifactu-errors-catalog",
+  "verifactu://errors/catalog",
+  async (uri) => {
+    const bySeverity = {
+      rechazo_envio: verifactuErrorsData.errors.filter((e) => e.severity === "rechazo_envio").length,
+      rechazo_registro: verifactuErrorsData.errors.filter((e) => e.severity === "rechazo_registro").length,
+      aceptado_con_errores: verifactuErrorsData.errors.filter((e) => e.severity === "aceptado_con_errores").length
+    };
+    return {
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(
+            {
+              source: verifactuErrorsData.source,
+              total_errors: verifactuErrorsData.total_errors,
+              counts_by_severity: bySeverity,
+              sample_codes: verifactuErrorsData.errors.slice(0, 15)
+            },
+            null,
+            2
+          )
+        }
+      ]
+    };
+  }
+);
+server.resource(
+  "verifactu-spfe-overview",
+  "verifactu://spfe/overview",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(
+          {
+            source: spfeCatalogData.source,
+            url: spfeCatalogData.url,
+            standard: spfeCatalogData.standard,
+            wsdl_services: spfeCatalogData.wsdl_services,
+            payment_status_lifecycle: spfeCatalogData.payment_status_lifecycle,
+            total_rules_extracted: spfeCatalogData.total_rules_extracted
           },
           null,
           2

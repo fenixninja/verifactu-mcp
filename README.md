@@ -1,6 +1,10 @@
-# verifactu-mcp — Servidor MCP de VERI*FACTU / RRSIF (`fenix.ninja`)
+# verifactu-mcp — Servidor MCP de VERI*FACTU + SPFE (`fenix.ninja`)
 
-Servidor **Model Context Protocol (MCP)** 100% local (`stdio`), determinista y sin envío de datos a terceros para desarrolladores y auditores de **Sistemas Informáticos de Facturación (SIF)** sujetos a **VERI\*FACTU / RD 1007/2023**, **OM HAC/1177/2024**, las **27 Aclaraciones oficiales para desarrolladores de la AEAT (v1.4, 14/12/2026)**, `DsRegistroVeriFactu.xlsx` y los esquemas **XSD/WSDL oficiales** de la AEAT.
+Servidor **Model Context Protocol (MCP)** 100% local (`stdio`), determinista y sin envío de datos a terceros para desarrolladores y auditores de **Sistemas Informáticos de Facturación (SIF)** y **SaaS de contabilidad/ERP** en España.
+
+Integra en un único servidor las dos mitades de la facturación electrónica oficial de la AEAT:
+- **VERI\*FACTU / RRSIF** (RD 1007/2023, OM HAC/1177/2024, **27 FAQs oficiales v1.4** del 14/12/2026, **247 códigos de error SOAP** de `errores.properties`, `DsRegistroVeriFactu.xlsx` y los **65 tipos XSD** de `SuministroInformacion.xsd`).
+- **SPFE — Solución Pública de Facturación Electrónica (Ley Crea y Crece)** (Anexo I, Anexo II de estados de pago/cobro/rechazo/impago en **UBL**, **9 WSDL oficiales**, **114 reglas de negocio/validación** y ejemplo oficial UBL `factura.xml`).
 
 ---
 
@@ -27,8 +31,6 @@ cd verifactu-mcp
 npm install && npm run build
 ```
 
-Y apunta tu cliente MCP al binario compilado:
-
 ```json
 {
   "mcpServers": {
@@ -47,45 +49,63 @@ Y apunta tu cliente MCP al binario compilado:
 - **VS Code (Copilot):** `.vscode/mcp.json` (usando `"servers"` en lugar de `"mcpServers"`).
 - **Windsurf:** `~/.codeium/windsurf/mcp_config.json`.
 
-Tras guardar, recarga los servidores MCP y verás **10 tools**, **5 resources** y **2 prompts** disponibles.
+Tras guardar, recarga los servidores MCP y verás **13 tools**, **7 resources** y **2 prompts** disponibles.
 
 ---
 
-## Cómo se usa (ejemplos de prompts)
+## Casos de uso reales
 
-No necesitas invocar las tools a mano: habla a tu agente en lenguaje natural y utilizará las herramientas deterministas automáticamente:
+### 1. Adaptar un SaaS de contabilidad / ERP multi-tenant a VERI\*FACTU
+- **Problema:** Tu SaaS gestiona cientos de clientes (OEF), tiene borradores/proformas, importa facturas externas y remite registros a la AEAT en nombre de clientes.
+- **Cómo ayuda el MCP:**
+  - `check_sif_architecture` detecta riesgos de numeración duplicada (FAQ-05), separación de cadenas por OEF (FAQ-03/06), tratamiento de borradores sin RF ni QR (FAQ-10) y requisito de Convenio de Colaboración Social (FAQ-15).
+  - `get_verifactu_deadlines` confirma el calendario vigente (producción voluntaria desde 23/04/2025; obligatoriedad **06/10/2028** según RD-ley 43/2026).
+  - `generate_declaracion_responsable` redacta la Declaración Responsable lista para incrustar en tu software.
 
-- **Auditar un ERP / SaaS de facturación:**
-  > *"Usa el prompt `auditar-sif-verifactu` sobre este repositorio y dime qué nos falta para cumplir el RD 1007/2023."*
-- **Calcular o verificar la huella SHA-256 de una factura:**
-  > *"Calcula la huella VERI\*FACTU de alta para NIF B12345678, factura FAC-2026/0001, fecha 14-12-2026, tipo F1, cuota 21.00, importe 121.00 y timestamp 2026-12-14T23:30:00+01:00."*
-- **Generar y validar la URL del QR tributario:**
-  > *"Genérame la URL del QR de VERI\*FACTU en preproducción para esa factura."*
-- **Resolver dudas fiscales/técnicas con cita oficial:**
-  > *"¿Cómo se gestiona un error en una factura ya enviada a la AEAT? ¿Rectificativa, subsanación o anulación?"*
-- **Validar desgloses (IRPF, suplidos, Canarias/IGIC, criterio de caja):**
-  > *"Valida si una factura de 100 € base + 21 € IVA − 15 € retención IRPF tiene ImporteTotal 121 € o 106 € en el registro VERI\*FACTU."*
-- **Consultar listas oficiales L1–L17 y validar campos contra el XSD:**
-  > *"Busca los valores permitidos de `ClaveTipoFacturaType` y valida si `'R4'` cumple el XSD oficial de la AEAT."*
-- **Generar la Declaración Responsable lista para firmar:**
-  > *"Genera la Declaración Responsable del fabricante para mi software 'MiERP' (ID `ME`, v2.1.0)."*
+### 2. Depurar errores SOAP de la AEAT en segundos
+- **Problema:** En preproducción o producción la AEAT devuelve un código como `4102`, `1100`, `2000` o `3000` y no sabes si se rechazó todo el lote, solo una factura o si se aceptó con errores subsanables.
+- **Cómo ayuda el MCP:**
+  - `lookup_verifactu_error` consulta los **247 códigos oficiales** de `errores.properties`, indica la severidad exacta (`rechazo_envio`, `rechazo_registro` o `aceptado_con_errores`) y qué flags (`Subsanacion='S'`, `RechazoPrevio`) usar al reenviar.
+  - `resolve_invoice_error_procedure` aclara si corresponde factura rectificativa (`R1`–`R5`), subsanación, registro de anulación o sustitución `F3`.
+
+### 3. Verificar encadenamiento SHA-256, QR tributario e `ImporteTotal` (trampa del IRPF)
+- **Problema:** Un solo carácter mal formateado rompe la cadena SHA-256 o genera un QR inválido; además, muchos ERPs restan por error la retención de IRPF en `ImporteTotal`.
+- **Cómo ayuda el MCP:**
+  - `calculate_verifactu_hash` construye la cadena canónica exacta y verifica el hash SHA-256 oficial de alta y anulación.
+  - `generate_verifactu_qr_url` genera la URL oficial de `ValidarQR` / `ValidarQRNoVerifactu` (producción o preproducción) y avisa de la leyenda obligatoria.
+  - `validate_invoice_breakdown` comprueba bases, cuotas, retenciones IRPF, suplidos, IVA/IGIC/IPSI y criterio de caja (RECC) según FAQ-19, 22, 23 y 25.
+
+### 4. Validar campos XML y listas oficiales L1–L17 sin bucear en XSDs
+- **Problema:** Necesitas saber qué valores acepta `ClaveTipoFacturaType`, `ClaveTipoRegimen` o el formato exacto de `ImporteSgn12.2Type` o `fecha`.
+- **Cómo ayuda el MCP:**
+  - `lookup_verifactu_codelist` busca simultáneamente en los **65 tipos de `SuministroInformacion.xsd`** y en las hojas de **`DsRegistroVeriFactu.xlsx`** (Alta, Anulación, Eventos, Listas y Comprobaciones).
+  - `check_verifactu_xsd_field` valida un valor concreto contra enumeraciones, longitudes y regex oficiales de la AEAT.
+
+### 5. Preparar tu SaaS para la factura electrónica B2B (SPFE / Ley Crea y Crece)
+- **Problema:** Además de VERI\*FACTU, tu software debe emitir/recibir facturas electrónicas en formato **UBL** y comunicar estados de aceptación, rechazo, pago, cobro e impago a la **SPFE**.
+- **Cómo ayuda el MCP:**
+  - `lookup_spfe_rules_and_services` expone los **9 WSDL oficiales** (`SendInvoice`, `ValidationInvoice`, `CustomerInvoiceEvents`, `SupplierInvoiceEvents`, etc.), el ciclo de estados del Anexo II y **114 reglas de negocio/validación SPFE**.
+  - `get_spfe_ubl_example` devuelve el ejemplo oficial UBL (`factura.xml`) de la AEAT listo para usar como plantilla de integración y tests.
 
 ---
 
-## 10 Tools Deterministas incluidas
+## 13 Tools Deterministas incluidas
 1. **`search_verifactu_faqs`** — Busca en las **27 FAQs oficiales de la AEAT (v1.4)** por palabra clave, categoría o número exacto.
-2. **`get_verifactu_deadlines`** — Devuelve los plazos legales vigentes actualizados con el **RD-ley 43/2026** (uso obligatorio **06/10/2028**, servicios AEAT en producción desde **23/04/2025**) y obligaciones de conservación.
-3. **`calculate_verifactu_hash`** — Calcula y verifica de forma determinista la **huella SHA-256** oficial de `RegistroAlta` y `RegistroAnulacion` (OM HAC/1177/2024 + FAQ-14).
+2. **`get_verifactu_deadlines`** — Plazos legales vigentes (RD-ley 43/2026: obligatoriedad **06/10/2028**, producción AEAT **23/04/2025**) y reglas de conservación.
+3. **`calculate_verifactu_hash`** — Cálculo y verificación determinista de la **huella SHA-256** oficial de `RegistroAlta` y `RegistroAnulacion`.
 4. **`generate_verifactu_qr_url`** — Genera y valida la URL oficial del **código QR tributario** (producción y preproducción, VERI\*FACTU y NO VERI\*FACTU).
-5. **`check_sif_architecture`** — Evalúa la arquitectura de un SIF (multi-OEF, multi-componente, personalizaciones, importaciones, borradores y representación/Convenio 17) citando FAQs 2–15 y 17.
-6. **`resolve_invoice_error_procedure`** — Determina si ante un error procede **factura rectificativa (R1–R5)**, **subsanación (`Subsanacion='S'`)**, **registro de anulación** o **sustitución F3** (FAQs 10, 16, 18 y 26).
-7. **`validate_invoice_breakdown`** — Valida desgloses, `CuotaTotal` e `ImporteTotal` (regla FAQ-19 sobre retenciones IRPF y suplidos, IVA/IGIC/IPSI y criterio de caja RECC).
-8. **`generate_declaracion_responsable`** — Genera la plantilla Markdown lista para firmar de la **Declaración Responsable del fabricante del SIF** (Art. 13 RD 1007/2023 + Art. 15 OM HAC/1177/2024).
-9. **`lookup_verifactu_codelist`** — Busca en los **65 tipos XSD** de `SuministroInformacion.xsd` y en las hojas de `DsRegistroVeriFactu.xlsx` (Alta, Anulación, Eventos, `SistemaInformatico`, Listas L1–L17 y Comprobaciones).
-10. **`check_verifactu_xsd_field`** — Valida un valor concreto contra las restricciones oficiales de `SuministroInformacion.xsd` (enumeraciones, longitud y regex AEAT).
+5. **`check_sif_architecture`** — Evalúa la arquitectura de un SIF (multi-OEF, multi-componente, personalizaciones, importaciones, borradores y Convenio 17).
+6. **`resolve_invoice_error_procedure`** — Determina el procedimiento exacto ante errores (rectificativa `R1`–`R5`, `Subsanacion='S'`, anulación o sustitución `F3`).
+7. **`validate_invoice_breakdown`** — Valida desgloses, `CuotaTotal` e `ImporteTotal` (IRPF, suplidos, IVA/IGIC/IPSI y criterio de caja).
+8. **`generate_declaracion_responsable`** — Plantilla Markdown lista para firmar de la **Declaración Responsable del fabricante del SIF**.
+9. **`lookup_verifactu_codelist`** — Busca en los **65 tipos XSD** de `SuministroInformacion.xsd` y en `DsRegistroVeriFactu.xlsx` (Alta, Anulación, Eventos, Listas L1–L17 y Comprobaciones).
+10. **`check_verifactu_xsd_field`** — Valida un valor concreto contra las restricciones oficiales de `SuministroInformacion.xsd`.
+11. **`lookup_verifactu_error`** — Traduce cualquiera de los **247 códigos de error SOAP** de la AEAT (`errores.properties`) con severidad y remediación.
+12. **`lookup_spfe_rules_and_services`** — Catálogo SPFE (Ley Crea y Crece): **9 WSDL oficiales**, ciclo de estados de pago/cobro/rechazo/impago y **114 reglas de negocio**.
+13. **`get_spfe_ubl_example`** — Devuelve el ejemplo oficial **UBL (`factura.xml`)** de la AEAT para la SPFE.
 
 ## MCP Resources (`verifactu://...`)
-- `verifactu://faqs/catalog` · `verifactu://faqs/{1..27}` · `verifactu://deadlines` · `verifactu://specs/hash-and-qr` · `verifactu://xsd/types`
+- `verifactu://faqs/catalog` · `verifactu://faqs/{1..27}` · `verifactu://deadlines` · `verifactu://specs/hash-and-qr` · `verifactu://xsd/types` · `verifactu://errors/catalog` · `verifactu://spfe/overview`
 
 ## 2 Prompts listos para usar
 - **`auditar-sif-verifactu`** — Flujo guiado para auditar un ERP o SaaS de facturación frente al RD 1007/2023.
@@ -100,4 +120,4 @@ npm test
 
 ## Privacidad y Licencia
 - **100% Local (`stdio`):** ningún dato fiscal, NIF ni código sale de tu máquina.
-- Código bajo licencia **MIT**. Los datasets y esquemas proceden de la documentación pública oficial de la **AEAT** (`FAQs-Desarrolladores.pdf` v1.4, `DsRegistroVeriFactu.xlsx` y `SistemaFacturacion.wsdl` / `SuministroInformacion.xsd`).
+- Código bajo licencia **MIT**. Los datasets y esquemas proceden de la documentación pública oficial de la **AEAT** (VERI\*FACTU y SPFE).

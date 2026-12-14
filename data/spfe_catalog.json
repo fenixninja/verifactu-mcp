@@ -1,0 +1,622 @@
+{
+  "source": "AEAT Solución Pública de Facturación Electrónica (SPFE - Ley Crea y Crece)",
+  "url": "https://www.agenciatributaria.es/AEAT.desarrolladores/Desarrolladores/_menu_/Documentacion/Solucion_Publica_de_Facturacion_Electronica__SPFE_/Solucion_Publica_de_Facturacion_Electronica__SPFE_.html",
+  "standard": "UBL 2.1 / 2.5 (UNE-EN 16931-1:2026) + ebMS3/SOAP",
+  "wsdl_services": [
+    "CancelInvoice.wsdl",
+    "CustomerInvoiceEvents.wsdl",
+    "DownloadInvoicesByID.wsdl",
+    "DownloadInvoicesByLOC.wsdl",
+    "GetInvoices.wsdl",
+    "GetRegisteredInvoice.wsdl",
+    "SendInvoice.wsdl",
+    "SupplierInvoiceEvents.wsdl",
+    "ValidationInvoice.wsdl"
+  ],
+  "payment_status_lifecycle": [
+    {
+      "status": "ACEPTADA",
+      "actor": "Destinatario (Cliente)",
+      "wsdl": "CustomerInvoiceEvents.wsdl",
+      "description": "El destinatario comunica la aceptación comercial de la factura electrónica recibida."
+    },
+    {
+      "status": "RECHAZADA",
+      "actor": "Destinatario (Cliente)",
+      "wsdl": "CustomerInvoiceEvents.wsdl",
+      "description": "El destinatario rechaza la factura electrónica indicando motivo de rechazo (Anexo II)."
+    },
+    {
+      "status": "PAGADA_PARCIAL",
+      "actor": "Destinatario / Emisor",
+      "wsdl": "CustomerInvoiceEvents.wsdl / SupplierInvoiceEvents.wsdl",
+      "description": "Comunicación de pago o cobro parcial con importe pagado y fecha efectiva."
+    },
+    {
+      "status": "PAGADA_TOTAL",
+      "actor": "Destinatario / Emisor",
+      "wsdl": "CustomerInvoiceEvents.wsdl / SupplierInvoiceEvents.wsdl",
+      "description": "Comunicación de pago o cobro total efectivo de la factura (cierra el ciclo de morosidad Ley Crea y Crece)."
+    },
+    {
+      "status": "IMPAGADA",
+      "actor": "Emisor (Proveedor)",
+      "wsdl": "SupplierInvoiceEvents.wsdl",
+      "description": "El emisor comunica el impago tras el vencimiento de la factura."
+    }
+  ],
+  "total_rules_extracted": 114,
+  "business_rules": [
+    {
+      "code": "ES-1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-1 – Reglas de negocio. Límites de integridad específicos de la Factura Electrónica Obligatoria"
+    },
+    {
+      "code": "BR-ES-1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-1"
+    },
+    {
+      "code": "BR-ES-2",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-2"
+    },
+    {
+      "code": "BR-ES-3",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-3"
+    },
+    {
+      "code": "ES-2",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-2"
+    },
+    {
+      "code": "BR-ES-4",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-4"
+    },
+    {
+      "code": "BR-ES-5",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-5"
+    },
+    {
+      "code": "BR-ES-6",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-6"
+    },
+    {
+      "code": "BR-ES-7",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-7"
+    },
+    {
+      "code": "BR-ES-8",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-8"
+    },
+    {
+      "code": "BR-ES-9",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-9"
+    },
+    {
+      "code": "BR-ES-10",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-10"
+    },
+    {
+      "code": "BR-ES-11",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-11"
+    },
+    {
+      "code": "BR-ES-12",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-12"
+    },
+    {
+      "code": "ES-8",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-8)."
+    },
+    {
+      "code": "BR-ES-13",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-13"
+    },
+    {
+      "code": "ES-7",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-7"
+    },
+    {
+      "code": "ES-6",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-6)"
+    },
+    {
+      "code": "BR-ES-14",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-14"
+    },
+    {
+      "code": "BR-ES-15",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-15"
+    },
+    {
+      "code": "BR-ES-16",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-16"
+    },
+    {
+      "code": "ES-11",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-11, BT-EScampo de identificación (BT-ES-10, BT-ES-11, BT-ES-15, o (BG-34)"
+    },
+    {
+      "code": "ES-16",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-16"
+    },
+    {
+      "code": "BR-ES-17",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-17"
+    },
+    {
+      "code": "ES-3",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-3, BTy Tasas (BG-34), con identificación del impuesto o tasas incluidos en nombre de un ES-12, BT-ES-13 BTIEDMT, y un grupo con identificación OTROS."
+    },
+    {
+      "code": "ES-14",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-14"
+    },
+    {
+      "code": "BR-ES-18",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-18"
+    },
+    {
+      "code": "BR-ES-19",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-19"
+    },
+    {
+      "code": "BR-ES-20",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-20"
+    },
+    {
+      "code": "BR-ES-21",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-21"
+    },
+    {
+      "code": "ES-4",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-4)."
+    },
+    {
+      "code": "BR-ES-22",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-22"
+    },
+    {
+      "code": "ES-18",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-18), Total de retención (BT-ES-19), Porcentaje (BTES-20) y Concepto (BT-ES-21)."
+    },
+    {
+      "code": "ES-19",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-19,"
+    },
+    {
+      "code": "ES-21",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-21"
+    },
+    {
+      "code": "BR-ES-23",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-23"
+    },
+    {
+      "code": "ES-22",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-22)."
+    },
+    {
+      "code": "ES-29",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-29"
+    },
+    {
+      "code": "BR-ES-24",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-24"
+    },
+    {
+      "code": "ES-23",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-23)."
+    },
+    {
+      "code": "ES-30",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-30"
+    },
+    {
+      "code": "BR-ES-25",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-25"
+    },
+    {
+      "code": "BR-ES-26",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-26"
+    },
+    {
+      "code": "ES-24",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-24)."
+    },
+    {
+      "code": "BR-ES-27",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-27"
+    },
+    {
+      "code": "ES-25",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-25)."
+    },
+    {
+      "code": "BR-ES-28",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-28"
+    },
+    {
+      "code": "ES-26",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-26)."
+    },
+    {
+      "code": "BR-ES-29",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-29"
+    },
+    {
+      "code": "ES-27",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-27)."
+    },
+    {
+      "code": "BR-ES-30",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-30"
+    },
+    {
+      "code": "ES-28",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-28)."
+    },
+    {
+      "code": "BR-ES-31",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-31"
+    },
+    {
+      "code": "ES-20",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-20,"
+    },
+    {
+      "code": "BR-CO-21",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-CO-21, BR-CO-22, BR-C0-23, BR-CO-24)"
+    },
+    {
+      "code": "BR-ESCO-1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-1"
+    },
+    {
+      "code": "BR-ESCO-2",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-2"
+    },
+    {
+      "code": "BR-ESCO-3",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-3"
+    },
+    {
+      "code": "BR-ESCO-4",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-4"
+    },
+    {
+      "code": "BR-ESCO-5",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-5"
+    },
+    {
+      "code": "BR-ESCO-6",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-6"
+    },
+    {
+      "code": "BR-ESCO-7",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-7"
+    },
+    {
+      "code": "BR-ESCO-8",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-8"
+    },
+    {
+      "code": "BR-ESCO-9",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-9"
+    },
+    {
+      "code": "BR-ESCO-10",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-10"
+    },
+    {
+      "code": "BR-ESCO-11",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-11"
+    },
+    {
+      "code": "BR-ESCO-12",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-12"
+    },
+    {
+      "code": "ES-12",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-12,"
+    },
+    {
+      "code": "BR-ESCO-13",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-13"
+    },
+    {
+      "code": "ES-13",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-13,"
+    },
+    {
+      "code": "BR-ESCO-14",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-14"
+    },
+    {
+      "code": "BR-ESCO-15",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-15"
+    },
+    {
+      "code": "ES-17",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-17) debe ser igual a la suma de Retenciones"
+    },
+    {
+      "code": "BR-ESCO-16",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-16"
+    },
+    {
+      "code": "BR-ESCO-17",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-17"
+    },
+    {
+      "code": "BR-ESCO-18",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-18"
+    },
+    {
+      "code": "BR-ESCO-19",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-19"
+    },
+    {
+      "code": "BR-ESCO-20",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-20"
+    },
+    {
+      "code": "ES-9",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-9) correspondiente a un impuesto especial, el"
+    },
+    {
+      "code": "BR-ESCO-21",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-21"
+    },
+    {
+      "code": "BR-ESCO-22",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-22"
+    },
+    {
+      "code": "BR-ESCO-23",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-23"
+    },
+    {
+      "code": "BR-ESCO-24",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESCO-24"
+    },
+    {
+      "code": "ES-IVA20",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-IVA20, VATEX-ESIVA21, VATEX-ES-IVA22, VATEX-ES-IVA23/24, VATEX-ESOTROS, VATEX-ES-IGIC11, VATEX-ES-IGIC12 o VATEX-ESIGIC13."
+    },
+    {
+      "code": "BR-ES",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES- Cuando la categoría de IVA (BT-151) de la línea de factura Categoría de IVA, clave BT-161, BT-151"
+    },
+    {
+      "code": "ES-5-",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-5-Resumen combinaciones categorías de IVA (BT-151) y claves de régimen (BT-161) en una misma línea"
+    },
+    {
+      "code": "BR-ES-S",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-S- En una línea de factura (BG-25), una minoración a nivel de Gravamen general, Tipos BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "ES-10",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-10 – Reglas de negocio. Categoría de IVA – Gravamen Cero"
+    },
+    {
+      "code": "BR-ES-Z",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-Z- En una línea de factura (BG-25), una minoración a nivel de Gravamen Cero, AAPP, BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-E",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-E- En una línea de factura (BG-25), una minoración a nivel de Exento de IVA, códigos BG-25, BG-20, BT-151,"
+    },
+    {
+      "code": "ES-140BIS",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-140BIS."
+    },
+    {
+      "code": "BR-ESAE-1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ESAE-1"
+    },
+    {
+      "code": "BR-ES-O",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-O- En una línea de factura (BG-25), una minoración a nivel de Operación no sujeta a BG-25, BG-20, BT-151,"
+    },
+    {
+      "code": "ES-N1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-N1 y N2."
+    },
+    {
+      "code": "BR-ES-G",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-G- El tipo de IVA por cada categoría de IVA (BT-119) en el Exportación, Totales de BT-119, BT-118, BG-23"
+    },
+    {
+      "code": "ES-15",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "ES-15 – Reglas de negocio. Categoría de IVA – Operación sujeta a IGIC"
+    },
+    {
+      "code": "BR-ES-L-1",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-L-1 En una línea de factura (BG-25), una minoración a nivel de Operación sujeta a IGIC, BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-L-2",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-L-2 En una línea de factura (BG-25), una minoración a nivel de Operación sujeta a IGIC, BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-M",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-M- En una línea de factura (BG-25), una minoración a nivel de Operación sujeta a IPSI, BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-N",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-N- Una factura que contiene una línea de factura (BG-25), una Regímenes nacionales de BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-D",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-D- Una factura que contiene una línea de factura (BG-25), una Régimen Especial de BG-25, BG-20, BG-21,"
+    },
+    {
+      "code": "BR-ES-F",
+      "source": "ReglasNegocio_AnexoUno.pdf (Factura electrónica UBL)",
+      "description": "BR-ES-F- El tipo de IVA por cada categoría de IVA (BT-119) en el Régimen Especial de BT-119, BT-118, BG-23"
+    },
+    {
+      "code": "ES-1",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "ES-1 – Reglas de negocio aplicables a los mensajes de pago del destinatario"
+    },
+    {
+      "code": "BR-PAGO1",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO1"
+    },
+    {
+      "code": "BR-PAGO2",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO2"
+    },
+    {
+      "code": "BR-PAGO3",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO3"
+    },
+    {
+      "code": "BR-PAGO4",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO4"
+    },
+    {
+      "code": "BR-PAGO5",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO5"
+    },
+    {
+      "code": "BR-PAGO6",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO6"
+    },
+    {
+      "code": "BR-PAGO7",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO7"
+    },
+    {
+      "code": "BR-PAGO8",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "BR-PAGO8"
+    },
+    {
+      "code": "ES-2",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "ES-2 – Reglas de negocio aplicables a los mensajes de rechazo del destinatario"
+    },
+    {
+      "code": "ES-3",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "ES-3 – Reglas de negocio aplicables a los mensajes de cobro del emisor de la factura"
+    },
+    {
+      "code": "ES-4",
+      "source": "ReglasNegocio_AnexoDos.pdf (Estados de pago/cobro UBL)",
+      "description": "ES-4 – Reglas de negocio aplicables a los mensajes de impago del emisor de la factura"
+    }
+  ],
+  "ubl_example_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<in:Invoice xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:in=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:ns4=\"urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2\">\n\t<cbc:CustomizationID>urn:cen.eu:en16931:2026#conformant#urn:aeat.es:spfe:1.0.0:extended</cbc:CustomizationID>\n\t<cbc:ProfileID>urn:aeat:names:specification:schema:profile:B2B</cbc:ProfileID>\n\t<cbc:ID>CLASEA00000182</cbc:ID>\n\t<cbc:CopyIndicator>false</cbc:CopyIndicator>\n\t<cbc:IssueDate>2026-10-05</cbc:IssueDate>\n\t<cbc:DueDate>2026-12-04</cbc:DueDate>\n\t<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n\t<cbc:DocumentCurrencyCode listID=\"ISO 4217 Alpha\">EUR</cbc:DocumentCurrencyCode>\n\t<cac:AdditionalDocumentReference>\n\t\t<cbc:ID>urn:aeat:names:specification:schema:QR</cbc:ID>\n\t\t<cbc:UUID>https://www2.agenciatributaria.gob.aeat/wlpl/TIKE-CONT/ValidarQR?fecha=05-10-2026&amp;numserie=CLASEA00000182&amp;nif=xxxx&amp;idioma=es&amp;importe=135.52</cbc:UUID>\n\t\t<cbc:DocumentDescription>VERIFACTU</cbc:DocumentDescription>\n\t</cac:AdditionalDocumentReference>\n\t<cac:Annotation>\n\t\t<cbc:AnnotationContent>fasdfasdf</cbc:AnnotationContent>\n\t</cac:Annotation>\n\t<cac:AccountingSupplierParty>\n\t\t<cac:Party>\n\t\t\t<cbc:WebsiteURI>http://www.emisor.com</cbc:WebsiteURI>\n\t\t\t<cac:PostalAddress>\n\t\t\t\t<cbc:StreetName>C/ aaaa 230</cbc:StreetName>\n\t\t\t\t<cbc:CityName>ALPEDRETE</cbc:CityName>\n\t\t\t\t<cbc:PostalZone>28430</cbc:PostalZone>\n\t\t\t\t<cbc:CountrySubentity>MADRID</cbc:CountrySubentity>\n\t\t\t\t<cac:Country>\n\t\t\t\t\t<cbc:IdentificationCode>ES</cbc:IdentificationCode>\n\t\t\t\t</cac:Country>\n\t\t\t</cac:PostalAddress>\n\t\t\t<cac:PartyTaxScheme>\n\t\t\t\t<cbc:CompanyID schemeID=\"FC\">xxxx</cbc:CompanyID>\n\t\t\t\t<cac:TaxScheme>\n\t\t\t\t\t<cbc:ID>LOC</cbc:ID>\n\t\t\t\t</cac:TaxScheme>\n\t\t\t</cac:PartyTaxScheme>\n\t\t\t<cac:PartyLegalEntity>\n\t\t\t\t<cbc:RegistrationName>aaa</cbc:RegistrationName>\n\t\t\t\t<cbc:CompanyID>xxxx</cbc:CompanyID>\n\t\t\t\t<cbc:CompanyLegalForm>Datos de carácter mercantil o específica/sectoria</cbc:CompanyLegalForm>\n\t\t\t</cac:PartyLegalEntity>\n\t\t\t<cac:Contact>\n\t\t\t\t<cbc:Name>aaa</cbc:Name>\n\t\t\t\t<cbc:Telephone>900000000</cbc:Telephone>\n\t\t\t\t<cbc:ElectronicMail>emisor@ya.com</cbc:ElectronicMail>\n\t\t\t</cac:Contact>\n\t\t</cac:Party>\n\t</cac:AccountingSupplierParty>\n\t<cac:AccountingCustomerParty>\n\t\t<cac:Party>\n\t\t\t<cac:PostalAddress>\n\t\t\t\t<cbc:StreetName>Calle aaaa 3</cbc:StreetName>\n\t\t\t\t<cbc:CityName>BOGARRA</cbc:CityName>\n\t\t\t\t<cbc:PostalZone>02130</cbc:PostalZone>\n\t\t\t\t<cbc:CountrySubentity>ALBACETE</cbc:CountrySubentity>\n\t\t\t\t<cac:Country>\n\t\t\t\t\t<cbc:IdentificationCode>ES</cbc:IdentificationCode>\n\t\t\t\t</cac:Country>\n\t\t\t</cac:PostalAddress>\n\t\t\t<cac:PartyTaxScheme>\n\t\t\t\t<cbc:CompanyID schemeID=\"FC\">yyyy</cbc:CompanyID>\n\t\t\t\t<cac:TaxScheme>\n\t\t\t\t\t<cbc:ID>LOC</cbc:ID>\n\t\t\t\t</cac:TaxScheme>\n\t\t\t</cac:PartyTaxScheme>\n\t\t\t<cac:PartyLegalEntity>\n\t\t\t\t<cbc:RegistrationName>bbb</cbc:RegistrationName>\n\t\t\t\t<cbc:CompanyID>yyyy</cbc:CompanyID>\n\t\t\t</cac:PartyLegalEntity>\n\t\t\t<cac:Contact/>\n\t\t</cac:Party>\n\t</cac:AccountingCustomerParty>\n\t<cac:PaymentMeans>\n\t\t<cbc:PaymentMeansCode listID=\"UN/ECE 4461\">30</cbc:PaymentMeansCode>\n\t\t<cac:PayeeFinancialAccount>\n\t\t\t<cbc:ID schemeID=\"IBAN\">ESXXXXXXXXXXXXXXXXXXXXX</cbc:ID>\n\t\t</cac:PayeeFinancialAccount>\n\t</cac:PaymentMeans>\n\t<cac:PaymentTerms>\n\t\t<cbc:Note>Transferencia Bancaria </cbc:Note>\n\t\t<cbc:Amount currencyID=\"EUR\">135.52</cbc:Amount>\n\t\t<cbc:PaymentDueDate>2026-12-04</cbc:PaymentDueDate>\n\t</cac:PaymentTerms>\n\t<cac:TaxTotal>\n\t\t<cbc:TaxAmount currencyID=\"EUR\">12.32</cbc:TaxAmount>\n\t\t<cac:TaxSubtotal>\n\t\t\t<cbc:TaxableAmount currencyID=\"EUR\">123.2</cbc:TaxableAmount>\n\t\t\t<cbc:TaxAmount currencyID=\"EUR\">12.32</cbc:TaxAmount>\n\t\t\t<cac:TaxCategory>\n\t\t\t\t<cbc:ID>S</cbc:ID>\n\t\t\t\t<cbc:Percent>10.0</cbc:Percent>\n\t\t\t\t<cac:TaxScheme>\n\t\t\t\t\t<cbc:ID>VAT</cbc:ID>\n\t\t\t\t</cac:TaxScheme>\n\t\t\t</cac:TaxCategory>\n\t\t</cac:TaxSubtotal>\n\t</cac:TaxTotal>\n\t<cac:LegalMonetaryTotal>\n\t\t<cbc:LineExtensionAmount currencyID=\"EUR\">123.2</cbc:LineExtensionAmount>\n\t\t<cbc:TaxExclusiveAmount currencyID=\"EUR\">123.2</cbc:TaxExclusiveAmount>\n\t\t<cbc:TaxInclusiveAmount currencyID=\"EUR\">135.52</cbc:TaxInclusiveAmount>\n\t\t<cbc:PayableAmount currencyID=\"EUR\">135.52</cbc:PayableAmount>\n\t</cac:LegalMonetaryTotal>\n\t<cac:InvoiceLine>\n\t\t<cbc:ID>1</cbc:ID>\n\t\t<cbc:InvoicedQuantity unitCode=\"EA\">44</cbc:InvoicedQuantity>\n\t\t<cbc:LineExtensionAmount currencyID=\"EUR\">123.20</cbc:LineExtensionAmount>\n\t\t<cac:Item>\n\t\t\t<cbc:Description>Producto 1</cbc:Description>\n\t\t\t<cbc:Name>Producto 1</cbc:Name>\n\t\t\t<cac:ClassifiedTaxCategory>\n\t\t\t\t<cbc:ID>S</cbc:ID>\n\t\t\t\t<cbc:Percent>10.0</cbc:Percent>\n\t\t\t\t<cac:TaxScheme>\n\t\t\t\t\t<cbc:ID>VAT</cbc:ID>\n\t\t\t\t</cac:TaxScheme>\n\t\t\t</cac:ClassifiedTaxCategory>\n\t\t\t<cac:AdditionalItemProperty>\n\t\t\t\t<cbc:Name>urn:aeat:names:specification:schema:lin:REGI</cbc:Name>\n\t\t\t\t<cbc:Value>01</cbc:Value>\n\t\t\t\t<cbc:ValueQualifier>IVA</cbc:ValueQualifier>\n\t\t\t</cac:AdditionalItemProperty>\n\t\t</cac:Item>\n\t\t<cac:Price>\n\t\t\t<cbc:PriceAmount currencyID=\"EUR\">2.80</cbc:PriceAmount>\n\t\t</cac:Price>\n\t</cac:InvoiceLine>\n</in:Invoice>"
+}
