@@ -2,6 +2,12 @@
 
 Servidor **MCP** 100% local (`stdio`) y determinista para que cualquier agente de código (**Antigravity, Cursor, Claude Desktop, VS Code, Windsurf**) te ayude a implementar y auditar **VERI\*FACTU (RD 1007/2023)** y **Facturación Electrónica B2B SPFE (UBL / Ley Crea y Crece)** sin alucinaciones ni envío de datos a terceros.
 
+### ¿Qué son VERI\*FACTU y SPFE?
+- **VERI\*FACTU (*Sistemas de Emisión de Facturas Verificables*, RD 1007/2023 / RRSIF):** es el reglamento antifraude de la AEAT que obliga a que todo **SIF** (*Sistema Informático de Facturación*) genere un **registro fiscal inalterable y encadenado mediante huella SHA-256** por cada factura (alta o anulación), incorpore un **código QR tributario** y remita los registros en tiempo real a la AEAT (o los firme con **XAdES-EPES** + Registro de Eventos si opera en modalidad *NO VERI\*FACTU*).
+- **SPFE (*Solución Pública de Facturación Electrónica*, Ley Crea y Crece):** es la plataforma pública de la AEAT para el **intercambio de facturas electrónicas B2B en formato UBL** entre empresas y profesionales, junto con la comunicación obligatoria de **estados de aceptación, rechazo, pago, cobro e impago** para combatir la morosidad comercial.
+
+> En resumen: **VERI\*FACTU** regula *cómo tu software garantiza la integridad fiscal de cada factura ante Hacienda*; **SPFE** regula *cómo intercambias la factura electrónica B2B y sus estados de cobro/pago con tus clientes y proveedores*.
+
 ---
 
 ## Guía rápida paso a paso
