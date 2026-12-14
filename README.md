@@ -87,7 +87,7 @@ Antes de enviar tu primera factura de prueba a la AEAT:
 
 ---
 
-## Referencia rápida (14 tools · 8 resources · 3 prompts)
+## Referencia rápida (14 tools · 9 resources · 3 prompts)
 
 <details>
 <summary>Ver listado completo de Tools, Resources y Prompts</summary>
@@ -97,7 +97,7 @@ Antes de enviar tu primera factura de prueba a la AEAT:
 2. **`get_verifactu_deadlines`** — Plazos legales vigentes (RD-ley 43/2026: obligatoriedad **06/10/2028**, producción AEAT **23/04/2025**) y conservación.
 3. **`check_sif_architecture`** — Evalúa riesgos de arquitectura SIF (multi-OEF, multi-componente, personalizaciones, importaciones, borradores, Convenio 17).
 4. **`search_verifactu_faqs`** — Busca en las **27 FAQs oficiales de la AEAT (v1.4, 14/12/2026)**.
-5. **`calculate_verifactu_hash`** — Cálculo y verificación determinista de la **huella SHA-256** de `RegistroAlta` y `RegistroAnulacion`.
+5. **`calculate_verifactu_hash`** — Cálculo y verificación determinista de la **huella SHA-256** de `RegistroAlta`, `RegistroAnulacion` y `RegistroEvento` (NO VERI\*FACTU).
 6. **`generate_verifactu_qr_url`** — Genera y valida la URL oficial del **código QR tributario** (producción y preproducción).
 7. **`validate_invoice_breakdown`** — Valida bases, cuotas, `ImporteTotal` (IRPF, suplidos), IVA/IGIC/IPSI y criterio de caja (RECC).
 8. **`lookup_verifactu_codelist`** — Busca en los **65 tipos XSD** de `SuministroInformacion.xsd` y en `DsRegistroVeriFactu.xlsx` (Listas L1–L17 y Comprobaciones).
@@ -108,8 +108,8 @@ Antes de enviar tu primera factura de prueba a la AEAT:
 13. **`lookup_spfe_rules_and_services`** — Catálogo SPFE (Ley Crea y Crece): **9 WSDL oficiales**, ciclo de estados de pago/cobro y **114 reglas de negocio**.
 14. **`get_spfe_ubl_example`** — Devuelve el ejemplo oficial **UBL (`factura.xml`)** de la AEAT para la SPFE.
 
-### 8 MCP Resources (`verifactu://...`)
-- `verifactu://onboarding` · `verifactu://deadlines` · `verifactu://faqs/catalog` · `verifactu://faqs/{1..27}` · `verifactu://specs/hash-and-qr` · `verifactu://xsd/types` · `verifactu://errors/catalog` · `verifactu://spfe/overview`
+### 9 MCP Resources (`verifactu://...`)
+- `verifactu://onboarding` · `verifactu://deadlines` · `verifactu://faqs/catalog` · `verifactu://faqs/{1..27}` · `verifactu://specs/hash-and-qr` · `verifactu://specs/xades-and-events` · `verifactu://xsd/types` · `verifactu://errors/catalog` · `verifactu://spfe/overview`
 
 ### 3 Prompts listos para usar
 - **`empezar-con-verifactu`** — Onboarding guiado paso a paso desde cero.
@@ -123,7 +123,7 @@ Antes de enviar tu primera factura de prueba a la AEAT:
 ## Desarrollo local, vigilancia AEAT y Licencia
 ```bash
 npm install && npm run build && npm test
-npm run check-updates   # Comprueba SHA-256 contra las 9 fuentes oficiales de la AEAT
+npm run check-updates   # Comprueba SHA-256 contra las 10 fuentes oficiales de la AEAT
 ```
 - **Vigilancia automática semanal:** GitHub Actions ejecuta `check-aeat-updates.yml` cada lunes y abre un Issue automáticamente si la AEAT modifica algún PDF, XSD, WSDL o `errores.properties`.
 - **100% Local (`stdio`):** ningún dato fiscal, NIF ni código sale de tu máquina.

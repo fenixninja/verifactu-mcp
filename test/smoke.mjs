@@ -60,7 +60,7 @@ try {
   assert.equal(prompts.prompts.length, 3, `Expected 3 prompts, got ${prompts.prompts.length}`);
 
   const resources = await rpc("resources/list");
-  assert.ok(resources.resources.length >= 7, "Expected at least 7 static resources");
+  assert.ok(resources.resources.length >= 8, "Expected at least 8 static resources");
 
   // Test FAQ search
   const faqRes = await rpc("tools/call", {
@@ -170,6 +170,27 @@ try {
 
   const onbResource = await rpc("resources/read", { uri: "verifactu://onboarding" });
   assert.ok(onbResource.contents[0].text.includes("Onboarding"));
+
+  // Test RegistroEvento hash & XAdES resource
+  const evHashRes = await rpc("tools/call", {
+    name: "calculate_verifactu_hash",
+    arguments: {
+      record_type: "evento",
+      nif_productor: "B87654321",
+      id_sistema_informatico: "VF",
+      version: "1.0.0",
+      numero_instalacion: "INST-01",
+      id_emisor_factura: "B12345678",
+      tipo_evento: "01",
+      fecha_hora_huso_gen_registro: "2026-12-15T00:15:00+01:00",
+    },
+  });
+  const evHashJson = JSON.parse(evHashRes.content[0].text);
+  assert.match(evHashJson.huella, /^[A-F0-9]{64}$/);
+  assert.equal(evHashJson.warnings.length, 0);
+
+  const xadesRes = await rpc("resources/read", { uri: "verifactu://specs/xades-and-events" });
+  assert.ok(xadesRes.contents[0].text.includes("urn:oid:2.16.724.1.3.1.1.2.1.9"));
 
   console.log(
     `[PASS] verifactu-mcp v${init.serverInfo.version}: ${tools.tools.length} tools, ${prompts.prompts.length} prompts, ${resources.resources.length} static resources + verifactu://faqs/{number} verified.`

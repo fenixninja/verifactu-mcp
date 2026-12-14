@@ -126,7 +126,7 @@ function normalizeText(value: string): string {
 
 const server = new McpServer({
   name: "verifactu-mcp",
-  version: "1.3.0",
+  version: "1.4.0",
 });
 
 // 1. search_verifactu_faqs
@@ -213,27 +213,52 @@ server.tool(
 // 3. calculate_verifactu_hash
 server.tool(
   "calculate_verifactu_hash",
-  "Calcula y/o verifica de forma determinista la huella SHA-256 oficial de un Registro de Facturación de Alta o Anulación según OM HAC/1177/2024.",
+  "Calcula y/o verifica de forma determinista la huella SHA-256 oficial de un Registro de Facturación de Alta, Anulación o Registro de Evento (NO VERI*FACTU) según OM HAC/1177/2024.",
   {
-    record_type: z.enum(["alta", "anulacion"]).describe("Tipo de registro: 'alta' o 'anulacion'."),
-    id_emisor_factura: z.string().describe("NIF del emisor de la factura (ej. B12345678)."),
-    num_serie_factura: z.string().describe("Número y serie de la factura (ej. FAC-2026/0001)."),
-    fecha_expedicion_factura: z.string().describe("Fecha de expedición en formato DD-MM-YYYY."),
-    tipo_factura: z.string().optional().describe("Obligatorio para 'alta': F1, F2, R1, R2, R3, R4, R5 o F3."),
-    cuota_total: z.string().optional().describe("Obligatorio para 'alta': cuota total con punto decimal (ej. 21.00)."),
-    importe_total: z.string().optional().describe("Obligatorio para 'alta': importe total del RF con punto decimal (ej. 121.00)."),
-    huella_anterior: z.string().optional().describe("Huella SHA-256 del registro anterior en la cadena (vacío si es el primer registro)."),
-    fecha_hora_huso_gen_registro: z.string().describe("Timestamp ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00)."),
+    record_type: z.enum(["alta", "anulacion", "evento"]).describe("Tipo de registro: 'alta', 'anulacion' o 'evento' (RegistroEvento NO VERI*FACTU)."),
+    id_emisor_factura: z.string().optional().describe("Para 'alta'/'anulacion': NIF del emisor de la factura (ej. B12345678)."),
+    num_serie_factura: z.string().optional().describe("Para 'alta'/'anulacion': número y serie de la factura (ej. FAC-2026/0001)."),
+    fecha_expedicion_factura: z.string().optional().describe("Para 'alta'/'anulacion': fecha de expedición en formato DD-MM-YYYY."),
+    tipo_factura: z.string().optional().describe("Para 'alta': F1, F2, R1, R2, R3, R4, R5 o F3."),
+    cuota_total: z.string().optional().describe("Para 'alta': cuota total con punto decimal (ej. 21.00)."),
+    importe_total: z.string().optional().describe("Para 'alta': importe total del RF con punto decimal (ej. 121.00)."),
+    huella_anterior: z.string().optional().describe("Huella SHA-256 del registro o evento anterior en la cadena (vacío si es el primero)."),
+    fecha_hora_huso_gen_registro: z.string().describe("Timestamp ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00). En 'evento' equivale a FechaHoraHusoGenEvento."),
+    nif_productor: z.string().optional().describe("Para 'evento': NIF del productor del SIF."),
+    id_otro_productor: z.string().optional().describe("Para 'evento': IDOtro del productor si no tiene NIF español."),
+    id_sistema_informatico: z.string().optional().describe("Para 'evento': código IdSistemaInformatico (2 chars)."),
+    version: z.string().optional().describe("Para 'evento': versión del SIF."),
+    numero_instalacion: z.string().optional().describe("Para 'evento': NumeroInstalacion del SIF."),
+    tipo_evento: z.string().optional().describe("Para 'evento': código TipoEvento (01..11, 90)."),
     expected_hash: z.string().optional().describe("Huella esperada (64 hex) para verificar coincidencia."),
   },
   async (args) => {
+    if (args.record_type === "evento") {
+      const result = calculateVerifactuHash(
+        {
+          record_type: "evento",
+          nif_productor: args.nif_productor,
+          id_otro_productor: args.id_otro_productor,
+          id_sistema_informatico: args.id_sistema_informatico ?? "",
+          version: args.version ?? "",
+          numero_instalacion: args.numero_instalacion ?? "",
+          nif_obligado_emision: args.id_emisor_factura ?? "",
+          tipo_evento: args.tipo_evento ?? "01",
+          huella_evento_anterior: args.huella_anterior,
+          fecha_hora_huso_gen_evento: args.fecha_hora_huso_gen_registro,
+        },
+        args.expected_hash
+      );
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+
     if (args.record_type === "alta") {
       const result = calculateVerifactuHash(
         {
           record_type: "alta",
-          id_emisor_factura: args.id_emisor_factura,
-          num_serie_factura: args.num_serie_factura,
-          fecha_expedicion_factura: args.fecha_expedicion_factura,
+          id_emisor_factura: args.id_emisor_factura ?? "",
+          num_serie_factura: args.num_serie_factura ?? "",
+          fecha_expedicion_factura: args.fecha_expedicion_factura ?? "",
           tipo_factura: args.tipo_factura ?? "F1",
           cuota_total: args.cuota_total ?? "0.00",
           importe_total: args.importe_total ?? "0.00",
@@ -248,9 +273,9 @@ server.tool(
     const result = calculateVerifactuHash(
       {
         record_type: "anulacion",
-        id_emisor_factura: args.id_emisor_factura,
-        num_serie_factura: args.num_serie_factura,
-        fecha_expedicion_factura: args.fecha_expedicion_factura,
+        id_emisor_factura: args.id_emisor_factura ?? "",
+        num_serie_factura: args.num_serie_factura ?? "",
+        fecha_expedicion_factura: args.fecha_expedicion_factura ?? "",
         huella_anterior: args.huella_anterior,
         fecha_hora_huso_gen_registro: args.fecha_hora_huso_gen_registro,
       },
@@ -898,6 +923,55 @@ server.resource(
           null,
           2
         ),
+      },
+    ],
+  })
+);
+
+server.resource(
+  "verifactu-specs-xades-and-events",
+  "verifactu://specs/xades-and-events",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: `# Firma Electrónica XAdES y Registro de Eventos (SIF NO VERI*FACTU)
+
+> Fuente oficial: AEAT \`EspecTecGenerFirmaElectRfact.pdf\` + OM HAC/1177/2024 Art. 14 y Anexo.
+
+## 1. Cuándo es obligatoria la firma XAdES
+- **SIF VERI*FACTU:** **NO** requiere firma electrónica XAdES de cada registro de facturación ni Registro de Eventos (la remisión autenticada en tiempo real a la AEAT sustituye la firma local).
+- **SIF NO VERI*FACTU:** **SÍ** es obligatoria en cada \`RegistroAlta\`, \`RegistroAnulacion\` y \`RegistroEvento\`.
+
+## 2. Perfil técnico oficial XAdES
+- **Formato:** \`XAdES Enveloped signature\` conforme a **ETSI EN 319 132**.
+- **Clase:** **XAdES-EPES** (opcionalmente **XAdES-T** si se añade sellado de tiempo TSA).
+- **Política de firma AGE:** \`https://sede.administracion.gob.es/politica_de_firma_anexo_1.pdf\`
+- **OID de política:** \`urn:oid:2.16.724.1.3.1.1.2.1.9\`
+- **Algoritmo de hash del registro:** **SHA-256** (SHA-1 solo aplica al digest de la propia política AGE si lo requiere dicha política).
+- **Certificado:** Certificado electrónico cualificado en vigor y no revocado.
+
+## 3. Huella SHA-256 del Registro de Evento (\`RegistroEvento\`)
+Concatenación exacta UTF-8 (usar \`calculate_verifactu_hash\` con \`record_type: "evento"\`):
+\`\`\`
+NIF=<NIFProductor>&IdSistemaInformatico=<IdSIF>&Version=<Ver>&NumeroInstalacion=<NumInst>&NIF=<NIFObligadoEmision>&TipoEvento=<01..11|90>&HuellaEvento=<HuellaAnteriorOVacio>&FechaHoraHusoGenEvento=<ISO8601ConHuso>
+\`\`\`
+*(Si el productor no tiene NIF español, sustituir el primer \`NIF=\` por \`ID=<IDOtro>\`.)*
+
+## 4. Tipos de evento habituales (\`TipoEvento\`)
+- \`01\`: Inicio de funcionamiento del SIF como NO VERI*FACTU.
+- \`02\`: Fin de funcionamiento del SIF como NO VERI*FACTU.
+- \`03\`: Lanzamiento de proceso de detección de anomalías en registros de facturación.
+- \`04\`: Detección de anomalías en la integridad/inmutabilidad/trazabilidad de RF.
+- \`05\`: Lanzamiento de proceso de detección de anomalías en registros de evento.
+- \`06\`: Detección de anomalías en registros de evento.
+- \`07\`: Restauración de copia de seguridad.
+- \`08\`: Exportación de registros de facturación generados en un periodo.
+- \`09\`: Exportación de registros de eventos generados en un periodo.
+- \`10\`: Registro resumen de eventos (al menos cada 6 horas de funcionamiento).
+- \`90\`: Otros tipos de eventos a registrar.
+`,
       },
     ],
   })

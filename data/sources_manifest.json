@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T23:07:22.680Z",
+  "updated_at": "2026-12-14T23:18:49.615Z",
   "sources": [
     {
       "id": "verifactu_faqs_pdf",
@@ -9,7 +9,7 @@
       "sha256": "43ccc2ff0900beb92e60ee90c9aa2990fa3af1cce1c81a60930670e044eb5bba",
       "last_modified": "Mon, 14 Dec 2026 11:55:53 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:20.945Z"
+      "checked_at": "2026-12-14T23:18:47.108Z"
     },
     {
       "id": "verifactu_errores_properties",
@@ -19,7 +19,7 @@
       "sha256": "06519ceb23422bd6b0ad3bfb659e3007615050da4920781d12cff536481d5902",
       "last_modified": "Thu, 30 Jul 2026 11:45:16 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:21.041Z"
+      "checked_at": "2026-12-14T23:18:47.231Z"
     },
     {
       "id": "verifactu_suministro_xsd",
@@ -29,7 +29,7 @@
       "sha256": "ee4c1655175644de44c4c25055ffeb8e5f4bb4bc3834ce8254d4222ef18c8aa1",
       "last_modified": "Sun, 11 Jan 2026 23:01:15 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:21.168Z"
+      "checked_at": "2026-12-14T23:18:47.334Z"
     },
     {
       "id": "verifactu_wsdl",
@@ -39,7 +39,7 @@
       "sha256": "05919120708ff7650612fa6683c9336eaf919335d9a4db10e86759190af48602",
       "last_modified": "Wed, 01 Oct 2025 08:07:24 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:21.242Z"
+      "checked_at": "2026-12-14T23:18:47.417Z"
     },
     {
       "id": "verifactu_hash_pdf",
@@ -49,7 +49,7 @@
       "sha256": "f4334c254bb875b417247b54315199f89d75a8c4814dfd1e86efec562653d7de",
       "last_modified": "Tue, 08 Oct 2024 09:58:51 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:21.718Z"
+      "checked_at": "2026-12-14T23:18:48.107Z"
     },
     {
       "id": "verifactu_qr_pdf",
@@ -59,7 +59,17 @@
       "sha256": "f86b3c260d8a4963dbc18c5007732b53199156c5d1db63242e68db71501b49eb",
       "last_modified": "Thu, 18 Dec 2025 09:30:09 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:22.233Z"
+      "checked_at": "2026-12-14T23:18:48.448Z"
+    },
+    {
+      "id": "verifactu_firma_xades_pdf",
+      "label": "VERI*FACTU — Especificaciones firma electrónica XAdES-EPES (PDF)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/Espec-Tecnicas/EspecTecGenerFirmaElectRfact.pdf",
+      "bytes": 1497921,
+      "sha256": "60953acd5d437a745db9076377739d8ef3f05c31967c1424cd4f6a8ac04af481",
+      "last_modified": "Tue, 11 Mar 2025 06:39:56 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:18:49.179Z"
     },
     {
       "id": "spfe_anexo1_pdf",
@@ -69,7 +79,7 @@
       "sha256": "4018b3ca6711dae942f2ddd335179f7ebcce009df7334db498844379634ae451",
       "last_modified": "Wed, 21 Oct 2026 05:38:44 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:22.453Z"
+      "checked_at": "2026-12-14T23:18:49.386Z"
     },
     {
       "id": "spfe_anexo2_pdf",
@@ -79,7 +89,7 @@
       "sha256": "a28dc3dae7a8c149fff5bb7099305bfd1486554c2b505507cdd0ae0452bccf0b",
       "last_modified": "Wed, 21 Oct 2026 05:25:44 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:22.648Z"
+      "checked_at": "2026-12-14T23:18:49.584Z"
     },
     {
       "id": "spfe_wsdl_xsd_zip",
@@ -89,7 +99,7 @@
       "sha256": "7008f65227b5376666c317e7ce7a9c73558537aa35b3e9fe5ad7479e0d34c3f8",
       "last_modified": "Thu, 19 Nov 2026 07:32:51 GMT",
       "etag": null,
-      "checked_at": "2026-12-14T23:07:22.680Z"
+      "checked_at": "2026-12-14T23:18:49.615Z"
     }
   ]
 }

@@ -96,7 +96,20 @@ export interface AnulacionHashInput {
   fecha_hora_huso_gen_registro: string;
 }
 
-export type HashInput = AltaHashInput | AnulacionHashInput;
+export interface EventoHashInput {
+  record_type: "evento";
+  nif_productor?: string;
+  id_otro_productor?: string;
+  id_sistema_informatico: string;
+  version: string;
+  numero_instalacion: string;
+  nif_obligado_emision: string;
+  tipo_evento: string; // 01..11, 90
+  huella_evento_anterior?: string;
+  fecha_hora_huso_gen_evento: string;
+}
+
+export type HashInput = AltaHashInput | AnulacionHashInput | EventoHashInput;
 
 const DATE_DD_MM_YYYY = /^\d{2}-\d{2}-\d{4}$/;
 const ISO_WITH_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)$/;
@@ -105,57 +118,99 @@ const DECIMAL_RE = /^-?\d+(?:\.\d{1,2})?$/;
 export function calculateVerifactuHash(input: HashInput, expectedHash?: string) {
   const warnings: string[] = [];
 
-  const nif = input.id_emisor_factura.trim().toUpperCase();
-  const numSerie = input.num_serie_factura.trim();
-  const fechaExp = input.fecha_expedicion_factura.trim();
-  const prevHash = (input.huella_anterior ?? "").trim().toUpperCase();
-  const ts = input.fecha_hora_huso_gen_registro.trim();
-
-  if (!DATE_DD_MM_YYYY.test(fechaExp)) {
-    warnings.push(
-      `FechaExpedicionFactura ('${fechaExp}') debe usar formato DD-MM-YYYY según la especificación AEAT.`
-    );
-  }
-  if (!ISO_WITH_TZ.test(ts)) {
-    warnings.push(
-      `FechaHoraHusoGenRegistro ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
-    );
-  }
-  if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
-    warnings.push(
-      "huella_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en mayúsculas."
-    );
-  }
-
   let canonicalString = "";
-  if (input.record_type === "alta") {
-    const tipo = input.tipo_factura.trim().toUpperCase();
-    const cuota = input.cuota_total.trim();
-    const importe = input.importe_total.trim();
-    if (!DECIMAL_RE.test(cuota)) {
-      warnings.push(`CuotaTotal ('${cuota}') debe ser numérico con punto decimal y hasta 2 decimales.`);
+  let prevHash = "";
+
+  if (input.record_type === "evento") {
+    const nifProd = (input.nif_productor ?? "").trim().toUpperCase();
+    const idOtroProd = (input.id_otro_productor ?? "").trim();
+    const idSif = input.id_sistema_informatico.trim();
+    const ver = input.version.trim();
+    const numInst = input.numero_instalacion.trim();
+    const nifOblig = input.nif_obligado_emision.trim().toUpperCase();
+    const tipoEv = input.tipo_evento.trim();
+    prevHash = (input.huella_evento_anterior ?? "").trim().toUpperCase();
+    const ts = input.fecha_hora_huso_gen_evento.trim();
+
+    if (!nifProd && !idOtroProd) {
+      warnings.push("Debe informarse nif_productor o id_otro_productor del SistemaInformatico.");
     }
-    if (!DECIMAL_RE.test(importe)) {
-      warnings.push(`ImporteTotal ('${importe}') debe ser numérico con punto decimal y hasta 2 decimales.`);
+    if (!ISO_WITH_TZ.test(ts)) {
+      warnings.push(
+        `FechaHoraHusoGenEvento ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
+      );
     }
-    canonicalString = [
-      `IDEmisorFactura=${nif}`,
-      `NumSerieFactura=${numSerie}`,
-      `FechaExpedicionFactura=${fechaExp}`,
-      `TipoFactura=${tipo}`,
-      `CuotaTotal=${cuota}`,
-      `ImporteTotal=${importe}`,
-      `Huella=${prevHash}`,
-      `FechaHoraHusoGenRegistro=${ts}`,
-    ].join("&");
+    if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
+      warnings.push(
+        "huella_evento_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en mayúsculas."
+      );
+    }
+
+    const parts: string[] = [];
+    if (nifProd) parts.push(`NIF=${nifProd}`);
+    else parts.push(`ID=${idOtroProd}`);
+    parts.push(
+      `IdSistemaInformatico=${idSif}`,
+      `Version=${ver}`,
+      `NumeroInstalacion=${numInst}`,
+      `NIF=${nifOblig}`,
+      `TipoEvento=${tipoEv}`,
+      `HuellaEvento=${prevHash}`,
+      `FechaHoraHusoGenEvento=${ts}`
+    );
+    canonicalString = parts.join("&");
   } else {
-    canonicalString = [
-      `IDEmisorFacturaAnulada=${nif}`,
-      `NumSerieFacturaAnulada=${numSerie}`,
-      `FechaExpedicionFacturaAnulada=${fechaExp}`,
-      `Huella=${prevHash}`,
-      `FechaHoraHusoGenRegistro=${ts}`,
-    ].join("&");
+    const nif = input.id_emisor_factura.trim().toUpperCase();
+    const numSerie = input.num_serie_factura.trim();
+    const fechaExp = input.fecha_expedicion_factura.trim();
+    prevHash = (input.huella_anterior ?? "").trim().toUpperCase();
+    const ts = input.fecha_hora_huso_gen_registro.trim();
+
+    if (!DATE_DD_MM_YYYY.test(fechaExp)) {
+      warnings.push(
+        `FechaExpedicionFactura ('${fechaExp}') debe usar formato DD-MM-YYYY según la especificación AEAT.`
+      );
+    }
+    if (!ISO_WITH_TZ.test(ts)) {
+      warnings.push(
+        `FechaHoraHusoGenRegistro ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
+      );
+    }
+    if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
+      warnings.push(
+        "huella_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en mayúsculas."
+      );
+    }
+
+    if (input.record_type === "alta") {
+      const tipo = input.tipo_factura.trim().toUpperCase();
+      const cuota = input.cuota_total.trim();
+      const importe = input.importe_total.trim();
+      if (!DECIMAL_RE.test(cuota)) {
+        warnings.push(`CuotaTotal ('${cuota}') debe ser numérico con punto decimal y hasta 2 decimales.`);
+      }
+      if (!DECIMAL_RE.test(importe)) {
+        warnings.push(`ImporteTotal ('${importe}') debe ser numérico con punto decimal y hasta 2 decimales.`);
+      }
+      canonicalString = [
+        `IDEmisorFactura=${nif}`,
+        `NumSerieFactura=${numSerie}`,
+        `FechaExpedicionFactura=${fechaExp}`,
+        `TipoFactura=${tipo}`,
+        `CuotaTotal=${cuota}`,
+        `ImporteTotal=${importe}`,
+        `Huella=${prevHash}`,
+        `FechaHoraHusoGenRegistro=${ts}`,
+      ].join("&");
+    } else {
+      canonicalString = [
+        `IDEmisorFacturaAnulada=${nif}`,
+        `NumSerieFacturaAnulada=${numSerie}`,
+        `FechaExpedicionFacturaAnulada=${fechaExp}`,
+        `Huella=${prevHash}`,
+        `FechaHoraHusoGenRegistro=${ts}`,
+      ].join("&");
+    }
   }
 
   const hash = createHash("sha256").update(canonicalString, "utf8").digest("hex").toUpperCase();

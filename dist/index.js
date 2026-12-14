@@ -21869,55 +21869,94 @@ var ISO_WITH_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)$/;
 var DECIMAL_RE = /^-?\d+(?:\.\d{1,2})?$/;
 function calculateVerifactuHash(input, expectedHash) {
   const warnings = [];
-  const nif = input.id_emisor_factura.trim().toUpperCase();
-  const numSerie = input.num_serie_factura.trim();
-  const fechaExp = input.fecha_expedicion_factura.trim();
-  const prevHash = (input.huella_anterior ?? "").trim().toUpperCase();
-  const ts = input.fecha_hora_huso_gen_registro.trim();
-  if (!DATE_DD_MM_YYYY.test(fechaExp)) {
-    warnings.push(
-      `FechaExpedicionFactura ('${fechaExp}') debe usar formato DD-MM-YYYY seg\xFAn la especificaci\xF3n AEAT.`
-    );
-  }
-  if (!ISO_WITH_TZ.test(ts)) {
-    warnings.push(
-      `FechaHoraHusoGenRegistro ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
-    );
-  }
-  if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
-    warnings.push(
-      "huella_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en may\xFAsculas."
-    );
-  }
   let canonicalString = "";
-  if (input.record_type === "alta") {
-    const tipo = input.tipo_factura.trim().toUpperCase();
-    const cuota = input.cuota_total.trim();
-    const importe = input.importe_total.trim();
-    if (!DECIMAL_RE.test(cuota)) {
-      warnings.push(`CuotaTotal ('${cuota}') debe ser num\xE9rico con punto decimal y hasta 2 decimales.`);
+  let prevHash = "";
+  if (input.record_type === "evento") {
+    const nifProd = (input.nif_productor ?? "").trim().toUpperCase();
+    const idOtroProd = (input.id_otro_productor ?? "").trim();
+    const idSif = input.id_sistema_informatico.trim();
+    const ver = input.version.trim();
+    const numInst = input.numero_instalacion.trim();
+    const nifOblig = input.nif_obligado_emision.trim().toUpperCase();
+    const tipoEv = input.tipo_evento.trim();
+    prevHash = (input.huella_evento_anterior ?? "").trim().toUpperCase();
+    const ts = input.fecha_hora_huso_gen_evento.trim();
+    if (!nifProd && !idOtroProd) {
+      warnings.push("Debe informarse nif_productor o id_otro_productor del SistemaInformatico.");
     }
-    if (!DECIMAL_RE.test(importe)) {
-      warnings.push(`ImporteTotal ('${importe}') debe ser num\xE9rico con punto decimal y hasta 2 decimales.`);
+    if (!ISO_WITH_TZ.test(ts)) {
+      warnings.push(
+        `FechaHoraHusoGenEvento ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
+      );
     }
-    canonicalString = [
-      `IDEmisorFactura=${nif}`,
-      `NumSerieFactura=${numSerie}`,
-      `FechaExpedicionFactura=${fechaExp}`,
-      `TipoFactura=${tipo}`,
-      `CuotaTotal=${cuota}`,
-      `ImporteTotal=${importe}`,
-      `Huella=${prevHash}`,
-      `FechaHoraHusoGenRegistro=${ts}`
-    ].join("&");
+    if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
+      warnings.push(
+        "huella_evento_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en may\xFAsculas."
+      );
+    }
+    const parts = [];
+    if (nifProd) parts.push(`NIF=${nifProd}`);
+    else parts.push(`ID=${idOtroProd}`);
+    parts.push(
+      `IdSistemaInformatico=${idSif}`,
+      `Version=${ver}`,
+      `NumeroInstalacion=${numInst}`,
+      `NIF=${nifOblig}`,
+      `TipoEvento=${tipoEv}`,
+      `HuellaEvento=${prevHash}`,
+      `FechaHoraHusoGenEvento=${ts}`
+    );
+    canonicalString = parts.join("&");
   } else {
-    canonicalString = [
-      `IDEmisorFacturaAnulada=${nif}`,
-      `NumSerieFacturaAnulada=${numSerie}`,
-      `FechaExpedicionFacturaAnulada=${fechaExp}`,
-      `Huella=${prevHash}`,
-      `FechaHoraHusoGenRegistro=${ts}`
-    ].join("&");
+    const nif = input.id_emisor_factura.trim().toUpperCase();
+    const numSerie = input.num_serie_factura.trim();
+    const fechaExp = input.fecha_expedicion_factura.trim();
+    prevHash = (input.huella_anterior ?? "").trim().toUpperCase();
+    const ts = input.fecha_hora_huso_gen_registro.trim();
+    if (!DATE_DD_MM_YYYY.test(fechaExp)) {
+      warnings.push(
+        `FechaExpedicionFactura ('${fechaExp}') debe usar formato DD-MM-YYYY seg\xFAn la especificaci\xF3n AEAT.`
+      );
+    }
+    if (!ISO_WITH_TZ.test(ts)) {
+      warnings.push(
+        `FechaHoraHusoGenRegistro ('${ts}') debe usar ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00).`
+      );
+    }
+    if (prevHash && !/^[A-F0-9]{64}$/.test(prevHash)) {
+      warnings.push(
+        "huella_anterior no tiene formato SHA-256 hexadecimal de 64 caracteres en may\xFAsculas."
+      );
+    }
+    if (input.record_type === "alta") {
+      const tipo = input.tipo_factura.trim().toUpperCase();
+      const cuota = input.cuota_total.trim();
+      const importe = input.importe_total.trim();
+      if (!DECIMAL_RE.test(cuota)) {
+        warnings.push(`CuotaTotal ('${cuota}') debe ser num\xE9rico con punto decimal y hasta 2 decimales.`);
+      }
+      if (!DECIMAL_RE.test(importe)) {
+        warnings.push(`ImporteTotal ('${importe}') debe ser num\xE9rico con punto decimal y hasta 2 decimales.`);
+      }
+      canonicalString = [
+        `IDEmisorFactura=${nif}`,
+        `NumSerieFactura=${numSerie}`,
+        `FechaExpedicionFactura=${fechaExp}`,
+        `TipoFactura=${tipo}`,
+        `CuotaTotal=${cuota}`,
+        `ImporteTotal=${importe}`,
+        `Huella=${prevHash}`,
+        `FechaHoraHusoGenRegistro=${ts}`
+      ].join("&");
+    } else {
+      canonicalString = [
+        `IDEmisorFacturaAnulada=${nif}`,
+        `NumSerieFacturaAnulada=${numSerie}`,
+        `FechaExpedicionFacturaAnulada=${fechaExp}`,
+        `Huella=${prevHash}`,
+        `FechaHoraHusoGenRegistro=${ts}`
+      ].join("&");
+    }
   }
   const hash = createHash("sha256").update(canonicalString, "utf8").digest("hex").toUpperCase();
   const matchesExpected = expectedHash ? hash === expectedHash.trim().toUpperCase() : void 0;
@@ -22233,7 +22272,7 @@ function normalizeText(value) {
 }
 var server = new McpServer({
   name: "verifactu-mcp",
-  version: "1.3.0"
+  version: "1.4.0"
 });
 server.tool(
   "search_verifactu_faqs",
@@ -22304,27 +22343,51 @@ server.tool(
 );
 server.tool(
   "calculate_verifactu_hash",
-  "Calcula y/o verifica de forma determinista la huella SHA-256 oficial de un Registro de Facturaci\xF3n de Alta o Anulaci\xF3n seg\xFAn OM HAC/1177/2024.",
+  "Calcula y/o verifica de forma determinista la huella SHA-256 oficial de un Registro de Facturaci\xF3n de Alta, Anulaci\xF3n o Registro de Evento (NO VERI*FACTU) seg\xFAn OM HAC/1177/2024.",
   {
-    record_type: external_exports.enum(["alta", "anulacion"]).describe("Tipo de registro: 'alta' o 'anulacion'."),
-    id_emisor_factura: external_exports.string().describe("NIF del emisor de la factura (ej. B12345678)."),
-    num_serie_factura: external_exports.string().describe("N\xFAmero y serie de la factura (ej. FAC-2026/0001)."),
-    fecha_expedicion_factura: external_exports.string().describe("Fecha de expedici\xF3n en formato DD-MM-YYYY."),
-    tipo_factura: external_exports.string().optional().describe("Obligatorio para 'alta': F1, F2, R1, R2, R3, R4, R5 o F3."),
-    cuota_total: external_exports.string().optional().describe("Obligatorio para 'alta': cuota total con punto decimal (ej. 21.00)."),
-    importe_total: external_exports.string().optional().describe("Obligatorio para 'alta': importe total del RF con punto decimal (ej. 121.00)."),
-    huella_anterior: external_exports.string().optional().describe("Huella SHA-256 del registro anterior en la cadena (vac\xEDo si es el primer registro)."),
-    fecha_hora_huso_gen_registro: external_exports.string().describe("Timestamp ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00)."),
+    record_type: external_exports.enum(["alta", "anulacion", "evento"]).describe("Tipo de registro: 'alta', 'anulacion' o 'evento' (RegistroEvento NO VERI*FACTU)."),
+    id_emisor_factura: external_exports.string().optional().describe("Para 'alta'/'anulacion': NIF del emisor de la factura (ej. B12345678)."),
+    num_serie_factura: external_exports.string().optional().describe("Para 'alta'/'anulacion': n\xFAmero y serie de la factura (ej. FAC-2026/0001)."),
+    fecha_expedicion_factura: external_exports.string().optional().describe("Para 'alta'/'anulacion': fecha de expedici\xF3n en formato DD-MM-YYYY."),
+    tipo_factura: external_exports.string().optional().describe("Para 'alta': F1, F2, R1, R2, R3, R4, R5 o F3."),
+    cuota_total: external_exports.string().optional().describe("Para 'alta': cuota total con punto decimal (ej. 21.00)."),
+    importe_total: external_exports.string().optional().describe("Para 'alta': importe total del RF con punto decimal (ej. 121.00)."),
+    huella_anterior: external_exports.string().optional().describe("Huella SHA-256 del registro o evento anterior en la cadena (vac\xEDo si es el primero)."),
+    fecha_hora_huso_gen_registro: external_exports.string().describe("Timestamp ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00). En 'evento' equivale a FechaHoraHusoGenEvento."),
+    nif_productor: external_exports.string().optional().describe("Para 'evento': NIF del productor del SIF."),
+    id_otro_productor: external_exports.string().optional().describe("Para 'evento': IDOtro del productor si no tiene NIF espa\xF1ol."),
+    id_sistema_informatico: external_exports.string().optional().describe("Para 'evento': c\xF3digo IdSistemaInformatico (2 chars)."),
+    version: external_exports.string().optional().describe("Para 'evento': versi\xF3n del SIF."),
+    numero_instalacion: external_exports.string().optional().describe("Para 'evento': NumeroInstalacion del SIF."),
+    tipo_evento: external_exports.string().optional().describe("Para 'evento': c\xF3digo TipoEvento (01..11, 90)."),
     expected_hash: external_exports.string().optional().describe("Huella esperada (64 hex) para verificar coincidencia.")
   },
   async (args) => {
+    if (args.record_type === "evento") {
+      const result2 = calculateVerifactuHash(
+        {
+          record_type: "evento",
+          nif_productor: args.nif_productor,
+          id_otro_productor: args.id_otro_productor,
+          id_sistema_informatico: args.id_sistema_informatico ?? "",
+          version: args.version ?? "",
+          numero_instalacion: args.numero_instalacion ?? "",
+          nif_obligado_emision: args.id_emisor_factura ?? "",
+          tipo_evento: args.tipo_evento ?? "01",
+          huella_evento_anterior: args.huella_anterior,
+          fecha_hora_huso_gen_evento: args.fecha_hora_huso_gen_registro
+        },
+        args.expected_hash
+      );
+      return { content: [{ type: "text", text: JSON.stringify(result2, null, 2) }] };
+    }
     if (args.record_type === "alta") {
       const result2 = calculateVerifactuHash(
         {
           record_type: "alta",
-          id_emisor_factura: args.id_emisor_factura,
-          num_serie_factura: args.num_serie_factura,
-          fecha_expedicion_factura: args.fecha_expedicion_factura,
+          id_emisor_factura: args.id_emisor_factura ?? "",
+          num_serie_factura: args.num_serie_factura ?? "",
+          fecha_expedicion_factura: args.fecha_expedicion_factura ?? "",
           tipo_factura: args.tipo_factura ?? "F1",
           cuota_total: args.cuota_total ?? "0.00",
           importe_total: args.importe_total ?? "0.00",
@@ -22338,9 +22401,9 @@ server.tool(
     const result = calculateVerifactuHash(
       {
         record_type: "anulacion",
-        id_emisor_factura: args.id_emisor_factura,
-        num_serie_factura: args.num_serie_factura,
-        fecha_expedicion_factura: args.fecha_expedicion_factura,
+        id_emisor_factura: args.id_emisor_factura ?? "",
+        num_serie_factura: args.num_serie_factura ?? "",
+        fecha_expedicion_factura: args.fecha_expedicion_factura ?? "",
         huella_anterior: args.huella_anterior,
         fecha_hora_huso_gen_registro: args.fecha_hora_huso_gen_registro
       },
@@ -22926,6 +22989,54 @@ server.resource(
           null,
           2
         )
+      }
+    ]
+  })
+);
+server.resource(
+  "verifactu-specs-xades-and-events",
+  "verifactu://specs/xades-and-events",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: `# Firma Electr\xF3nica XAdES y Registro de Eventos (SIF NO VERI*FACTU)
+
+> Fuente oficial: AEAT \`EspecTecGenerFirmaElectRfact.pdf\` + OM HAC/1177/2024 Art. 14 y Anexo.
+
+## 1. Cu\xE1ndo es obligatoria la firma XAdES
+- **SIF VERI*FACTU:** **NO** requiere firma electr\xF3nica XAdES de cada registro de facturaci\xF3n ni Registro de Eventos (la remisi\xF3n autenticada en tiempo real a la AEAT sustituye la firma local).
+- **SIF NO VERI*FACTU:** **S\xCD** es obligatoria en cada \`RegistroAlta\`, \`RegistroAnulacion\` y \`RegistroEvento\`.
+
+## 2. Perfil t\xE9cnico oficial XAdES
+- **Formato:** \`XAdES Enveloped signature\` conforme a **ETSI EN 319 132**.
+- **Clase:** **XAdES-EPES** (opcionalmente **XAdES-T** si se a\xF1ade sellado de tiempo TSA).
+- **Pol\xEDtica de firma AGE:** \`https://sede.administracion.gob.es/politica_de_firma_anexo_1.pdf\`
+- **OID de pol\xEDtica:** \`urn:oid:2.16.724.1.3.1.1.2.1.9\`
+- **Algoritmo de hash del registro:** **SHA-256** (SHA-1 solo aplica al digest de la propia pol\xEDtica AGE si lo requiere dicha pol\xEDtica).
+- **Certificado:** Certificado electr\xF3nico cualificado en vigor y no revocado.
+
+## 3. Huella SHA-256 del Registro de Evento (\`RegistroEvento\`)
+Concatenaci\xF3n exacta UTF-8 (usar \`calculate_verifactu_hash\` con \`record_type: "evento"\`):
+\`\`\`
+NIF=<NIFProductor>&IdSistemaInformatico=<IdSIF>&Version=<Ver>&NumeroInstalacion=<NumInst>&NIF=<NIFObligadoEmision>&TipoEvento=<01..11|90>&HuellaEvento=<HuellaAnteriorOVacio>&FechaHoraHusoGenEvento=<ISO8601ConHuso>
+\`\`\`
+*(Si el productor no tiene NIF espa\xF1ol, sustituir el primer \`NIF=\` por \`ID=<IDOtro>\`.)*
+
+## 4. Tipos de evento habituales (\`TipoEvento\`)
+- \`01\`: Inicio de funcionamiento del SIF como NO VERI*FACTU.
+- \`02\`: Fin de funcionamiento del SIF como NO VERI*FACTU.
+- \`03\`: Lanzamiento de proceso de detecci\xF3n de anomal\xEDas en registros de facturaci\xF3n.
+- \`04\`: Detecci\xF3n de anomal\xEDas en la integridad/inmutabilidad/trazabilidad de RF.
+- \`05\`: Lanzamiento de proceso de detecci\xF3n de anomal\xEDas en registros de evento.
+- \`06\`: Detecci\xF3n de anomal\xEDas en registros de evento.
+- \`07\`: Restauraci\xF3n de copia de seguridad.
+- \`08\`: Exportaci\xF3n de registros de facturaci\xF3n generados en un periodo.
+- \`09\`: Exportaci\xF3n de registros de eventos generados en un periodo.
+- \`10\`: Registro resumen de eventos (al menos cada 6 horas de funcionamiento).
+- \`90\`: Otros tipos de eventos a registrar.
+`
       }
     ]
   })

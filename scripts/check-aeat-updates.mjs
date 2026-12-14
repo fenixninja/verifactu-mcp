@@ -39,6 +39,11 @@ const SOURCES = [
     url: "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/DetalleEspecificacTecnCodigoQRfactura.pdf",
   },
   {
+    id: "verifactu_firma_xades_pdf",
+    label: "VERI*FACTU — Especificaciones firma electrónica XAdES-EPES (PDF)",
+    url: "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/Espec-Tecnicas/EspecTecGenerFirmaElectRfact.pdf",
+  },
+  {
     id: "spfe_anexo1_pdf",
     label: "SPFE — Anexo I Proyecto OM Factura Electrónica (PDF)",
     url: "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/Facturacion-electronica/A1-Proyecto-OM-FE.pdf",
