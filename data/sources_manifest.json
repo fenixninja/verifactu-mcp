@@ -1,0 +1,95 @@
+{
+  "updated_at": "2026-12-14T23:07:22.680Z",
+  "sources": [
+    {
+      "id": "verifactu_faqs_pdf",
+      "label": "VERI*FACTU — FAQs Desarrolladores (PDF)",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/FAQs-Desarrolladores.pdf",
+      "bytes": 797093,
+      "sha256": "43ccc2ff0900beb92e60ee90c9aa2990fa3af1cce1c81a60930670e044eb5bba",
+      "last_modified": "Mon, 14 Dec 2026 11:55:53 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:20.945Z"
+    },
+    {
+      "id": "verifactu_errores_properties",
+      "label": "VERI*FACTU — Catálogo oficial de códigos de error SOAP (errores.properties)",
+      "url": "https://prewww2.aeat.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/errores.properties",
+      "bytes": 25232,
+      "sha256": "06519ceb23422bd6b0ad3bfb659e3007615050da4920781d12cff536481d5902",
+      "last_modified": "Thu, 30 Jul 2026 11:45:16 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:21.041Z"
+    },
+    {
+      "id": "verifactu_suministro_xsd",
+      "label": "VERI*FACTU — SuministroInformacion.xsd",
+      "url": "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SuministroInformacion.xsd",
+      "bytes": 49540,
+      "sha256": "ee4c1655175644de44c4c25055ffeb8e5f4bb4bc3834ce8254d4222ef18c8aa1",
+      "last_modified": "Sun, 11 Jan 2026 23:01:15 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:21.168Z"
+    },
+    {
+      "id": "verifactu_wsdl",
+      "label": "VERI*FACTU — SistemaFacturacion.wsdl",
+      "url": "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SistemaFacturacion.wsdl",
+      "bytes": 8780,
+      "sha256": "05919120708ff7650612fa6683c9336eaf919335d9a4db10e86759190af48602",
+      "last_modified": "Wed, 01 Oct 2025 08:07:24 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:21.242Z"
+    },
+    {
+      "id": "verifactu_hash_pdf",
+      "label": "VERI*FACTU — Especificaciones técnicas huella/hash (PDF)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/Veri-Factu_especificaciones_huella_hash_registros.pdf",
+      "bytes": 1174110,
+      "sha256": "f4334c254bb875b417247b54315199f89d75a8c4814dfd1e86efec562653d7de",
+      "last_modified": "Tue, 08 Oct 2024 09:58:51 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:21.718Z"
+    },
+    {
+      "id": "verifactu_qr_pdf",
+      "label": "VERI*FACTU — Especificaciones técnicas código QR (PDF)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/DetalleEspecificacTecnCodigoQRfactura.pdf",
+      "bytes": 786534,
+      "sha256": "f86b3c260d8a4963dbc18c5007732b53199156c5d1db63242e68db71501b49eb",
+      "last_modified": "Thu, 18 Dec 2025 09:30:09 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:22.233Z"
+    },
+    {
+      "id": "spfe_anexo1_pdf",
+      "label": "SPFE — Anexo I Proyecto OM Factura Electrónica (PDF)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/Facturacion-electronica/A1-Proyecto-OM-FE.pdf",
+      "bytes": 682281,
+      "sha256": "4018b3ca6711dae942f2ddd335179f7ebcce009df7334db498844379634ae451",
+      "last_modified": "Wed, 21 Oct 2026 05:38:44 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:22.453Z"
+    },
+    {
+      "id": "spfe_anexo2_pdf",
+      "label": "SPFE — Anexo II Estados de pago/cobro UBL (PDF)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/Facturacion-electronica/A2-Proyecto-OM-FE.pdf",
+      "bytes": 331359,
+      "sha256": "a28dc3dae7a8c149fff5bb7099305bfd1486554c2b505507cdd0ae0452bccf0b",
+      "last_modified": "Wed, 21 Oct 2026 05:25:44 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:22.648Z"
+    },
+    {
+      "id": "spfe_wsdl_xsd_zip",
+      "label": "SPFE — Esquemas WSDL/XSD (wsdl_xsd.zip)",
+      "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/Facturacion-electronica/wsdl_xsd.zip",
+      "bytes": 30363,
+      "sha256": "7008f65227b5376666c317e7ce7a9c73558537aa35b3e9fe5ad7479e0d34c3f8",
+      "last_modified": "Thu, 19 Nov 2026 07:32:51 GMT",
+      "etag": null,
+      "checked_at": "2026-12-14T23:07:22.680Z"
+    }
+  ]
+}
