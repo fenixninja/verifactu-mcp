@@ -22216,12 +22216,18 @@ var DATA_DIR = join(__dirname, "..", "data");
 var faqsData = JSON.parse(
   readFileSync(join(DATA_DIR, "faqs.json"), "utf-8")
 );
+var xsdTypesData = JSON.parse(
+  readFileSync(join(DATA_DIR, "xsd_types.json"), "utf-8")
+);
+var registroDesignData = JSON.parse(
+  readFileSync(join(DATA_DIR, "registro_design.json"), "utf-8")
+);
 function normalizeText(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 var server = new McpServer({
   name: "verifactu-mcp",
-  version: "1.0.0"
+  version: "1.1.0"
 });
 server.tool(
   "search_verifactu_faqs",
@@ -22434,6 +22440,141 @@ server.tool(
     content: [{ type: "text", text: generateDeclaracionResponsable(args) }]
   })
 );
+server.tool(
+  "lookup_verifactu_codelist",
+  "Busca en los 65 tipos XSD oficiales de SuministroInformacion.xsd (enumeraciones L1-L17, TipoFactura, Impuesto, ClaveRegimen, etc.) y en las hojas de DsRegistroVeriFactu.xlsx (Alta, Anulaci\xF3n, Eventos, SistemaInformatico, Listas y Comprobaciones).",
+  {
+    query: external_exports.string().describe("Nombre de tipo XSD, c\xF3digo o palabra clave (ej. 'TipoFactura', 'Regimen', 'Exenta', 'L10', 'Evento', 'Huella')."),
+    sheet: external_exports.enum(["all", "xsd_only", "alta", "anulacion", "evento", "sistema", "listas", "comprobaciones"]).optional().default("all").describe("\xC1mbito de b\xFAsqueda.")
+  },
+  async ({ query, sheet }) => {
+    const q = normalizeText(query.trim());
+    const xsdMatches = Object.values(xsdTypesData.types).filter((t) => {
+      const hay = normalizeText(
+        `${t.name} ${t.documentation} ${t.enumerations.map((e) => `${e.value} ${e.description}`).join(" ")}`
+      );
+      return hay.includes(q);
+    }).slice(0, 12);
+    const sheetMatches = {};
+    if (sheet !== "xsd_only") {
+      const sheetKeyFilter = {
+        alta: "2)D.",
+        anulacion: "3)D.",
+        evento: "4)Dise\xF1o",
+        sistema: "5)Definici\xF3n",
+        listas: "6)Listas",
+        comprobaciones: "Comprobaciones"
+      };
+      for (const [sheetName, rows] of Object.entries(registroDesignData.sheets)) {
+        if (sheet !== "all" && !sheetName.includes(sheetKeyFilter[sheet])) continue;
+        const matchedRows = rows.filter((r) => normalizeText(r.join(" ")).includes(q)).slice(0, 25);
+        if (matchedRows.length > 0) {
+          sheetMatches[sheetName] = matchedRows;
+        }
+      }
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              query,
+              xsd_source: xsdTypesData.source,
+              design_source: registroDesignData.source,
+              xsd_matches_count: xsdMatches.length,
+              xsd_matches: xsdMatches,
+              design_sheet_matches: sheetMatches
+            },
+            null,
+            2
+          )
+        }
+      ]
+    };
+  }
+);
+server.tool(
+  "check_verifactu_xsd_field",
+  "Valida de forma determinista un valor concreto contra un tipo oficial de SuministroInformacion.xsd (enumeraciones, longitud exacta/m\xE1xima/m\xEDnima y regex oficial AEAT).",
+  {
+    type_name: external_exports.string().describe("Nombre exacto del simpleType XSD (ej. 'ClaveTipoFacturaType', 'NIFType', 'ImporteSgn12.2Type', 'fecha', 'TextMax60Type')."),
+    value: external_exports.string().describe("Valor a validar.")
+  },
+  async ({ type_name, value }) => {
+    const exact = xsdTypesData.types[type_name] ?? Object.values(xsdTypesData.types).find((t) => t.name.toLowerCase() === type_name.toLowerCase());
+    if (!exact) {
+      const suggestions = Object.keys(xsdTypesData.types).filter((k) => k.toLowerCase().includes(type_name.toLowerCase())).slice(0, 10);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                valid: false,
+                error: `Tipo XSD '${type_name}' no encontrado en SuministroInformacion.xsd.`,
+                suggestions
+              },
+              null,
+              2
+            )
+          }
+        ]
+      };
+    }
+    const errors = [];
+    if (exact.length !== null && value.length !== exact.length) {
+      errors.push(`Longitud debe ser exactamente ${exact.length} caracteres (recibido: ${value.length}).`);
+    }
+    if (exact.minLength !== null && value.length < exact.minLength) {
+      errors.push(`Longitud m\xEDnima ${exact.minLength} caracteres (recibido: ${value.length}).`);
+    }
+    if (exact.maxLength !== null && value.length > exact.maxLength) {
+      errors.push(`Longitud m\xE1xima ${exact.maxLength} caracteres (recibido: ${value.length}).`);
+    }
+    if (exact.enumerations.length > 0) {
+      const allowed = exact.enumerations.map((e) => e.value);
+      if (!allowed.includes(value)) {
+        errors.push(`Valor '${value}' no est\xE1 en la enumeraci\xF3n permitida: ${allowed.join(", ")}.`);
+      }
+    }
+    if (exact.pattern) {
+      try {
+        const re = new RegExp(`^(?:${exact.pattern})$`);
+        if (!re.test(value)) {
+          errors.push(`Valor '${value}' no cumple el patr\xF3n XSD oficial: ${exact.pattern}`);
+        }
+      } catch {
+      }
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              valid: errors.length === 0,
+              type_name: exact.name,
+              value,
+              constraints: {
+                base: exact.base,
+                length: exact.length,
+                minLength: exact.minLength,
+                maxLength: exact.maxLength,
+                pattern: exact.pattern,
+                enumerations_count: exact.enumerations.length
+              },
+              errors,
+              source: xsdTypesData.source
+            },
+            null,
+            2
+          )
+        }
+      ]
+    };
+  }
+);
 server.resource(
   "verifactu-faqs-catalog",
   "verifactu://faqs/catalog",
@@ -22536,6 +22677,27 @@ IDEmisorFacturaAnulada=<NIF>&NumSerieFacturaAnulada=<NUM>&FechaExpedicionFactura
 - **Preproducci\xF3n VERI*FACTU:** \`https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?nif=...&numserie=...&fecha=DD-MM-YYYY&importe=0.00\`
 - **NO VERI*FACTU:** sustituir \`ValidarQR\` por \`ValidarQRNoVerifactu\`.
 `
+      }
+    ]
+  })
+);
+server.resource(
+  "verifactu-xsd-types",
+  "verifactu://xsd/types",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(
+          {
+            source: xsdTypesData.source,
+            total_simple_types: xsdTypesData.total_simple_types,
+            type_names: Object.keys(xsdTypesData.types).sort()
+          },
+          null,
+          2
+        )
       }
     ]
   })

@@ -1,0 +1,2082 @@
+{
+  "source": "AEAT SuministroInformacion.xsd (tikeV1.0)",
+  "total_simple_types": 65,
+  "types": {
+    "VersionType": {
+      "name": "VersionType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "1.0",
+          "description": ""
+        }
+      ]
+    },
+    "YearType": {
+      "name": "YearType",
+      "base": "string",
+      "documentation": "Año en formato YYYY",
+      "length": 4,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{4,4}",
+      "enumerations": []
+    },
+    "TipoPeriodoType": {
+      "name": "TipoPeriodoType",
+      "base": "string",
+      "documentation": "Período de la factura",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "01",
+          "description": "Enero"
+        },
+        {
+          "value": "02",
+          "description": "Febrero"
+        },
+        {
+          "value": "03",
+          "description": "Marzo"
+        },
+        {
+          "value": "04",
+          "description": "Abril"
+        },
+        {
+          "value": "05",
+          "description": "Mayo"
+        },
+        {
+          "value": "06",
+          "description": "Junio"
+        },
+        {
+          "value": "07",
+          "description": "Julio"
+        },
+        {
+          "value": "08",
+          "description": "Agosto"
+        },
+        {
+          "value": "09",
+          "description": "Septiembre"
+        },
+        {
+          "value": "10",
+          "description": "Octubre"
+        },
+        {
+          "value": "11",
+          "description": "Noviembre"
+        },
+        {
+          "value": "12",
+          "description": "Diciembre"
+        }
+      ]
+    },
+    "TextoIDenvioType": {
+      "name": "TextoIDenvioType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 20,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextoIDFacturaType": {
+      "name": "TextoIDFacturaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": null,
+      "enumerations": []
+    },
+    "Tipo10Type": {
+      "name": "Tipo10Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{0,10}",
+      "enumerations": []
+    },
+    "ImporteSgn12.2Type": {
+      "name": "ImporteSgn12.2Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "(\\+|-)?\\d{1,12}(\\.\\d{0,2})?",
+      "enumerations": []
+    },
+    "ImporteSgn14.2Type": {
+      "name": "ImporteSgn14.2Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "(\\+|-)?\\d{1,14}(\\.\\d{0,2})?",
+      "enumerations": []
+    },
+    "Tipo2.2Type": {
+      "name": "Tipo2.2Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{1,3}(\\.\\d{0,2})?",
+      "enumerations": []
+    },
+    "Tipo3Type": {
+      "name": "Tipo3Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{0,3}",
+      "enumerations": []
+    },
+    "Tipo6Type": {
+      "name": "Tipo6Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{0,4}",
+      "enumerations": []
+    },
+    "TextMax1500Type": {
+      "name": "TextMax1500Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 1500,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax500Type": {
+      "name": "TextMax500Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 500,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax250Type": {
+      "name": "TextMax250Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 250,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax150Type": {
+      "name": "TextMax150Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 150,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax120Type": {
+      "name": "TextMax120Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 120,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax100Type": {
+      "name": "TextMax100Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 100,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax70Type": {
+      "name": "TextMax70Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 70,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax65Type": {
+      "name": "TextMax65Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 65,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax60Type": {
+      "name": "TextMax60Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 60,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax64Type": {
+      "name": "TextMax64Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 64,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax40Type": {
+      "name": "TextMax40Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 40,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax34Type": {
+      "name": "TextMax34Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 34,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax20Type": {
+      "name": "TextMax20Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 20,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax18Type": {
+      "name": "TextMax18Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 18,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax15Type": {
+      "name": "TextMax15Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 15,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax16Type": {
+      "name": "TextMax16Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 16,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax25Type": {
+      "name": "TextMax25Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 25,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax30Type": {
+      "name": "TextMax30Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 30,
+      "pattern": null,
+      "enumerations": []
+    },
+    "ReferenciaCatastralType": {
+      "name": "ReferenciaCatastralType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 25,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax2Type": {
+      "name": "TextMax2Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 2,
+      "pattern": null,
+      "enumerations": []
+    },
+    "TextMax50Type": {
+      "name": "TextMax50Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": 50,
+      "pattern": null,
+      "enumerations": []
+    },
+    "NIFType": {
+      "name": "NIFType",
+      "base": "string",
+      "documentation": "NIF",
+      "length": 9,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": []
+    },
+    "fecha": {
+      "name": "fecha",
+      "base": "string",
+      "documentation": "",
+      "length": 10,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{2,2}-\\d{2,2}-\\d{4,4}",
+      "enumerations": []
+    },
+    "Timestamp": {
+      "name": "Timestamp",
+      "base": "string",
+      "documentation": "",
+      "length": 19,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{2,2}-\\d{2,2}-\\d{4,4} \\d{2,2}:\\d{2,2}:\\d{2,2}",
+      "enumerations": []
+    },
+    "OperacionExentaType": {
+      "name": "OperacionExentaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "E1",
+          "description": ""
+        },
+        {
+          "value": "E2",
+          "description": ""
+        },
+        {
+          "value": "E3",
+          "description": ""
+        },
+        {
+          "value": "E4",
+          "description": ""
+        },
+        {
+          "value": "E5",
+          "description": ""
+        },
+        {
+          "value": "E6",
+          "description": ""
+        },
+        {
+          "value": "E7",
+          "description": ""
+        },
+        {
+          "value": "E8",
+          "description": ""
+        }
+      ]
+    },
+    "ClaveTipoFacturaType": {
+      "name": "ClaveTipoFacturaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "F1",
+          "description": "FACTURA (ART. 6, 7.2 Y 7.3 DEL RD 1619/2012)"
+        },
+        {
+          "value": "F2",
+          "description": "FACTURA SIMPLIFICADA Y FACTURAS SIN IDENTIFICACIÓN DEL DESTINATARIO ART. 6.1.D) RD 1619/2012"
+        },
+        {
+          "value": "R1",
+          "description": "FACTURA RECTIFICATIVA\t(Art 80.1 y 80.2 y error fundado en derecho)"
+        },
+        {
+          "value": "R2",
+          "description": "FACTURA RECTIFICATIVA (Art. 80.3)"
+        },
+        {
+          "value": "R3",
+          "description": "FACTURA RECTIFICATIVA\t(Art. 80.4)"
+        },
+        {
+          "value": "R4",
+          "description": "FACTURA RECTIFICATIVA\t(Resto)"
+        },
+        {
+          "value": "R5",
+          "description": "FACTURA RECTIFICATIVA\tEN FACTURAS SIMPLIFICADAS"
+        },
+        {
+          "value": "F3",
+          "description": "FACTURA EMITIDA EN SUSTITUCIÓN DE FACTURAS SIMPLIFICADAS FACTURADAS Y DECLARADAS"
+        }
+      ]
+    },
+    "RechazoPrevioType": {
+      "name": "RechazoPrevioType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "N",
+          "description": "No ha habido rechazo previo por la AEAT."
+        },
+        {
+          "value": "S",
+          "description": "Ha habido rechazo previo por la AEAT."
+        },
+        {
+          "value": "X",
+          "description": "Independientemente de si ha habido o no algún rechazo previo por la AEAT, el registro de facturación no existe en la AEAT (registro existente en ese SIF o en algún SIF del obligado tributario y que no se remitió a la AEAT, por ejemplo, al acogerse a Veri*factu desde no Veri*factu). No deberían existir operaciones de alta (N,X), por lo que no se admiten."
+        }
+      ]
+    },
+    "RechazoPrevioAnulacionType": {
+      "name": "RechazoPrevioAnulacionType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "SinRegistroPrevioType": {
+      "name": "SinRegistroPrevioType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "PrimerRegistroCadenaType": {
+      "name": "PrimerRegistroCadenaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        }
+      ]
+    },
+    "SubsanacionType": {
+      "name": "SubsanacionType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "ClaveTipoRectificativaType": {
+      "name": "ClaveTipoRectificativaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": "SUSTITUTIVA"
+        },
+        {
+          "value": "I",
+          "description": "INCREMENTAL"
+        }
+      ]
+    },
+    "TercerosODestinatarioType": {
+      "name": "TercerosODestinatarioType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "D",
+          "description": "Destinatario"
+        },
+        {
+          "value": "T",
+          "description": "Tercero"
+        }
+      ]
+    },
+    "SimplificadaCualificadaType": {
+      "name": "SimplificadaCualificadaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "CompletaSinDestinatarioType": {
+      "name": "CompletaSinDestinatarioType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "MacrodatoType": {
+      "name": "MacrodatoType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "IncidenciaType": {
+      "name": "IncidenciaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "FinRequerimientoType": {
+      "name": "FinRequerimientoType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "MostrarSistemaInformaticoType": {
+      "name": "MostrarSistemaInformaticoType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "MostrarNombreRazonEmisorType": {
+      "name": "MostrarNombreRazonEmisorType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "GeneradoPorType": {
+      "name": "GeneradoPorType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "E",
+          "description": "Expedidor (obligado a Expedir la factura anulada)."
+        },
+        {
+          "value": "D",
+          "description": "Destinatario"
+        },
+        {
+          "value": "T",
+          "description": "Tercero"
+        }
+      ]
+    },
+    "PersonaFisicaJuridicaIDTypeType": {
+      "name": "PersonaFisicaJuridicaIDTypeType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "02",
+          "description": "NIF-IVA"
+        },
+        {
+          "value": "03",
+          "description": "Pasaporte"
+        },
+        {
+          "value": "04",
+          "description": "IDEnPaisResidencia"
+        },
+        {
+          "value": "05",
+          "description": "Certificado Residencia"
+        },
+        {
+          "value": "06",
+          "description": "Otro documento Probatorio"
+        },
+        {
+          "value": "07",
+          "description": "No Censado"
+        }
+      ]
+    },
+    "TipoHuellaType": {
+      "name": "TipoHuellaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "01",
+          "description": "SHA-256"
+        }
+      ]
+    },
+    "IdOperacionesTrascendenciaTributariaType": {
+      "name": "IdOperacionesTrascendenciaTributariaType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "01",
+          "description": ""
+        },
+        {
+          "value": "02",
+          "description": ""
+        },
+        {
+          "value": "03",
+          "description": ""
+        },
+        {
+          "value": "04",
+          "description": ""
+        },
+        {
+          "value": "05",
+          "description": ""
+        },
+        {
+          "value": "06",
+          "description": ""
+        },
+        {
+          "value": "07",
+          "description": ""
+        },
+        {
+          "value": "08",
+          "description": ""
+        },
+        {
+          "value": "09",
+          "description": ""
+        },
+        {
+          "value": "10",
+          "description": ""
+        },
+        {
+          "value": "11",
+          "description": ""
+        },
+        {
+          "value": "14",
+          "description": ""
+        },
+        {
+          "value": "15",
+          "description": ""
+        },
+        {
+          "value": "17",
+          "description": ""
+        },
+        {
+          "value": "18",
+          "description": ""
+        },
+        {
+          "value": "19",
+          "description": ""
+        },
+        {
+          "value": "20",
+          "description": ""
+        },
+        {
+          "value": "21",
+          "description": ""
+        }
+      ]
+    },
+    "CountryType2": {
+      "name": "CountryType2",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "AF",
+          "description": ""
+        },
+        {
+          "value": "AL",
+          "description": ""
+        },
+        {
+          "value": "DE",
+          "description": ""
+        },
+        {
+          "value": "AD",
+          "description": ""
+        },
+        {
+          "value": "AO",
+          "description": ""
+        },
+        {
+          "value": "AI",
+          "description": ""
+        },
+        {
+          "value": "AQ",
+          "description": ""
+        },
+        {
+          "value": "AG",
+          "description": ""
+        },
+        {
+          "value": "SA",
+          "description": ""
+        },
+        {
+          "value": "DZ",
+          "description": ""
+        },
+        {
+          "value": "AR",
+          "description": ""
+        },
+        {
+          "value": "AM",
+          "description": ""
+        },
+        {
+          "value": "AW",
+          "description": ""
+        },
+        {
+          "value": "AU",
+          "description": ""
+        },
+        {
+          "value": "AT",
+          "description": ""
+        },
+        {
+          "value": "AZ",
+          "description": ""
+        },
+        {
+          "value": "BS",
+          "description": ""
+        },
+        {
+          "value": "BH",
+          "description": ""
+        },
+        {
+          "value": "BD",
+          "description": ""
+        },
+        {
+          "value": "BB",
+          "description": ""
+        },
+        {
+          "value": "BE",
+          "description": ""
+        },
+        {
+          "value": "BZ",
+          "description": ""
+        },
+        {
+          "value": "BJ",
+          "description": ""
+        },
+        {
+          "value": "BM",
+          "description": ""
+        },
+        {
+          "value": "BY",
+          "description": ""
+        },
+        {
+          "value": "BO",
+          "description": ""
+        },
+        {
+          "value": "BA",
+          "description": ""
+        },
+        {
+          "value": "BW",
+          "description": ""
+        },
+        {
+          "value": "BV",
+          "description": ""
+        },
+        {
+          "value": "BR",
+          "description": ""
+        },
+        {
+          "value": "BN",
+          "description": ""
+        },
+        {
+          "value": "BG",
+          "description": ""
+        },
+        {
+          "value": "BF",
+          "description": ""
+        },
+        {
+          "value": "BI",
+          "description": ""
+        },
+        {
+          "value": "BT",
+          "description": ""
+        },
+        {
+          "value": "CV",
+          "description": ""
+        },
+        {
+          "value": "KY",
+          "description": ""
+        },
+        {
+          "value": "KH",
+          "description": ""
+        },
+        {
+          "value": "CM",
+          "description": ""
+        },
+        {
+          "value": "CA",
+          "description": ""
+        },
+        {
+          "value": "CF",
+          "description": ""
+        },
+        {
+          "value": "CC",
+          "description": ""
+        },
+        {
+          "value": "CO",
+          "description": ""
+        },
+        {
+          "value": "KM",
+          "description": ""
+        },
+        {
+          "value": "CG",
+          "description": ""
+        },
+        {
+          "value": "CD",
+          "description": ""
+        },
+        {
+          "value": "CK",
+          "description": ""
+        },
+        {
+          "value": "KP",
+          "description": ""
+        },
+        {
+          "value": "KR",
+          "description": ""
+        },
+        {
+          "value": "CI",
+          "description": ""
+        },
+        {
+          "value": "CR",
+          "description": ""
+        },
+        {
+          "value": "HR",
+          "description": ""
+        },
+        {
+          "value": "CU",
+          "description": ""
+        },
+        {
+          "value": "TD",
+          "description": ""
+        },
+        {
+          "value": "CZ",
+          "description": ""
+        },
+        {
+          "value": "CL",
+          "description": ""
+        },
+        {
+          "value": "CN",
+          "description": ""
+        },
+        {
+          "value": "CY",
+          "description": ""
+        },
+        {
+          "value": "CW",
+          "description": ""
+        },
+        {
+          "value": "DK",
+          "description": ""
+        },
+        {
+          "value": "DM",
+          "description": ""
+        },
+        {
+          "value": "DO",
+          "description": ""
+        },
+        {
+          "value": "EC",
+          "description": ""
+        },
+        {
+          "value": "EG",
+          "description": ""
+        },
+        {
+          "value": "AE",
+          "description": ""
+        },
+        {
+          "value": "ER",
+          "description": ""
+        },
+        {
+          "value": "SK",
+          "description": ""
+        },
+        {
+          "value": "SI",
+          "description": ""
+        },
+        {
+          "value": "ES",
+          "description": ""
+        },
+        {
+          "value": "US",
+          "description": ""
+        },
+        {
+          "value": "EE",
+          "description": ""
+        },
+        {
+          "value": "ET",
+          "description": ""
+        },
+        {
+          "value": "FO",
+          "description": ""
+        },
+        {
+          "value": "PH",
+          "description": ""
+        },
+        {
+          "value": "FI",
+          "description": ""
+        },
+        {
+          "value": "FJ",
+          "description": ""
+        },
+        {
+          "value": "FR",
+          "description": ""
+        },
+        {
+          "value": "GA",
+          "description": ""
+        },
+        {
+          "value": "GM",
+          "description": ""
+        },
+        {
+          "value": "GE",
+          "description": ""
+        },
+        {
+          "value": "GS",
+          "description": ""
+        },
+        {
+          "value": "GH",
+          "description": ""
+        },
+        {
+          "value": "GI",
+          "description": ""
+        },
+        {
+          "value": "GD",
+          "description": ""
+        },
+        {
+          "value": "GR",
+          "description": ""
+        },
+        {
+          "value": "GL",
+          "description": ""
+        },
+        {
+          "value": "GU",
+          "description": ""
+        },
+        {
+          "value": "GT",
+          "description": ""
+        },
+        {
+          "value": "GG",
+          "description": ""
+        },
+        {
+          "value": "GN",
+          "description": ""
+        },
+        {
+          "value": "GQ",
+          "description": ""
+        },
+        {
+          "value": "GW",
+          "description": ""
+        },
+        {
+          "value": "GY",
+          "description": ""
+        },
+        {
+          "value": "HT",
+          "description": ""
+        },
+        {
+          "value": "HM",
+          "description": ""
+        },
+        {
+          "value": "HN",
+          "description": ""
+        },
+        {
+          "value": "HK",
+          "description": ""
+        },
+        {
+          "value": "HU",
+          "description": ""
+        },
+        {
+          "value": "IN",
+          "description": ""
+        },
+        {
+          "value": "ID",
+          "description": ""
+        },
+        {
+          "value": "IR",
+          "description": ""
+        },
+        {
+          "value": "IQ",
+          "description": ""
+        },
+        {
+          "value": "IE",
+          "description": ""
+        },
+        {
+          "value": "IM",
+          "description": ""
+        },
+        {
+          "value": "IS",
+          "description": ""
+        },
+        {
+          "value": "IL",
+          "description": ""
+        },
+        {
+          "value": "IT",
+          "description": ""
+        },
+        {
+          "value": "JM",
+          "description": ""
+        },
+        {
+          "value": "JP",
+          "description": ""
+        },
+        {
+          "value": "JE",
+          "description": ""
+        },
+        {
+          "value": "JO",
+          "description": ""
+        },
+        {
+          "value": "KZ",
+          "description": ""
+        },
+        {
+          "value": "KE",
+          "description": ""
+        },
+        {
+          "value": "KG",
+          "description": ""
+        },
+        {
+          "value": "KI",
+          "description": ""
+        },
+        {
+          "value": "KW",
+          "description": ""
+        },
+        {
+          "value": "LA",
+          "description": ""
+        },
+        {
+          "value": "LS",
+          "description": ""
+        },
+        {
+          "value": "LV",
+          "description": ""
+        },
+        {
+          "value": "LB",
+          "description": ""
+        },
+        {
+          "value": "LR",
+          "description": ""
+        },
+        {
+          "value": "LY",
+          "description": ""
+        },
+        {
+          "value": "LI",
+          "description": ""
+        },
+        {
+          "value": "LT",
+          "description": ""
+        },
+        {
+          "value": "LU",
+          "description": ""
+        },
+        {
+          "value": "XG",
+          "description": ""
+        },
+        {
+          "value": "MO",
+          "description": ""
+        },
+        {
+          "value": "MK",
+          "description": ""
+        },
+        {
+          "value": "MG",
+          "description": ""
+        },
+        {
+          "value": "MY",
+          "description": ""
+        },
+        {
+          "value": "MW",
+          "description": ""
+        },
+        {
+          "value": "MV",
+          "description": ""
+        },
+        {
+          "value": "ML",
+          "description": ""
+        },
+        {
+          "value": "MT",
+          "description": ""
+        },
+        {
+          "value": "FK",
+          "description": ""
+        },
+        {
+          "value": "MP",
+          "description": ""
+        },
+        {
+          "value": "MA",
+          "description": ""
+        },
+        {
+          "value": "MH",
+          "description": ""
+        },
+        {
+          "value": "MU",
+          "description": ""
+        },
+        {
+          "value": "MR",
+          "description": ""
+        },
+        {
+          "value": "YT",
+          "description": ""
+        },
+        {
+          "value": "UM",
+          "description": ""
+        },
+        {
+          "value": "MX",
+          "description": ""
+        },
+        {
+          "value": "FM",
+          "description": ""
+        },
+        {
+          "value": "MD",
+          "description": ""
+        },
+        {
+          "value": "MC",
+          "description": ""
+        },
+        {
+          "value": "MN",
+          "description": ""
+        },
+        {
+          "value": "ME",
+          "description": ""
+        },
+        {
+          "value": "MS",
+          "description": ""
+        },
+        {
+          "value": "MZ",
+          "description": ""
+        },
+        {
+          "value": "MM",
+          "description": ""
+        },
+        {
+          "value": "NA",
+          "description": ""
+        },
+        {
+          "value": "NR",
+          "description": ""
+        },
+        {
+          "value": "CX",
+          "description": ""
+        },
+        {
+          "value": "NP",
+          "description": ""
+        },
+        {
+          "value": "NI",
+          "description": ""
+        },
+        {
+          "value": "NE",
+          "description": ""
+        },
+        {
+          "value": "NG",
+          "description": ""
+        },
+        {
+          "value": "NU",
+          "description": ""
+        },
+        {
+          "value": "NF",
+          "description": ""
+        },
+        {
+          "value": "NO",
+          "description": ""
+        },
+        {
+          "value": "NC",
+          "description": ""
+        },
+        {
+          "value": "NZ",
+          "description": ""
+        },
+        {
+          "value": "IO",
+          "description": ""
+        },
+        {
+          "value": "OM",
+          "description": ""
+        },
+        {
+          "value": "NL",
+          "description": ""
+        },
+        {
+          "value": "BQ",
+          "description": ""
+        },
+        {
+          "value": "PK",
+          "description": ""
+        },
+        {
+          "value": "PW",
+          "description": ""
+        },
+        {
+          "value": "PA",
+          "description": ""
+        },
+        {
+          "value": "PG",
+          "description": ""
+        },
+        {
+          "value": "PY",
+          "description": ""
+        },
+        {
+          "value": "PE",
+          "description": ""
+        },
+        {
+          "value": "PN",
+          "description": ""
+        },
+        {
+          "value": "PF",
+          "description": ""
+        },
+        {
+          "value": "PL",
+          "description": ""
+        },
+        {
+          "value": "PT",
+          "description": ""
+        },
+        {
+          "value": "PR",
+          "description": ""
+        },
+        {
+          "value": "QA",
+          "description": ""
+        },
+        {
+          "value": "GB",
+          "description": ""
+        },
+        {
+          "value": "RW",
+          "description": ""
+        },
+        {
+          "value": "RO",
+          "description": ""
+        },
+        {
+          "value": "RU",
+          "description": ""
+        },
+        {
+          "value": "RE",
+          "description": ""
+        },
+        {
+          "value": "SB",
+          "description": ""
+        },
+        {
+          "value": "SV",
+          "description": ""
+        },
+        {
+          "value": "WS",
+          "description": ""
+        },
+        {
+          "value": "AS",
+          "description": ""
+        },
+        {
+          "value": "KN",
+          "description": ""
+        },
+        {
+          "value": "SM",
+          "description": ""
+        },
+        {
+          "value": "SX",
+          "description": ""
+        },
+        {
+          "value": "PM",
+          "description": ""
+        },
+        {
+          "value": "VC",
+          "description": ""
+        },
+        {
+          "value": "SH",
+          "description": ""
+        },
+        {
+          "value": "LC",
+          "description": ""
+        },
+        {
+          "value": "ST",
+          "description": ""
+        },
+        {
+          "value": "SN",
+          "description": ""
+        },
+        {
+          "value": "RS",
+          "description": ""
+        },
+        {
+          "value": "SC",
+          "description": ""
+        },
+        {
+          "value": "SL",
+          "description": ""
+        },
+        {
+          "value": "SG",
+          "description": ""
+        },
+        {
+          "value": "SY",
+          "description": ""
+        },
+        {
+          "value": "SO",
+          "description": ""
+        },
+        {
+          "value": "LK",
+          "description": ""
+        },
+        {
+          "value": "SZ",
+          "description": ""
+        },
+        {
+          "value": "ZA",
+          "description": ""
+        },
+        {
+          "value": "SD",
+          "description": ""
+        },
+        {
+          "value": "SS",
+          "description": ""
+        },
+        {
+          "value": "SE",
+          "description": ""
+        },
+        {
+          "value": "CH",
+          "description": ""
+        },
+        {
+          "value": "SR",
+          "description": ""
+        },
+        {
+          "value": "TH",
+          "description": ""
+        },
+        {
+          "value": "TW",
+          "description": ""
+        },
+        {
+          "value": "TZ",
+          "description": ""
+        },
+        {
+          "value": "TJ",
+          "description": ""
+        },
+        {
+          "value": "PS",
+          "description": ""
+        },
+        {
+          "value": "TF",
+          "description": ""
+        },
+        {
+          "value": "TL",
+          "description": ""
+        },
+        {
+          "value": "TG",
+          "description": ""
+        },
+        {
+          "value": "TK",
+          "description": ""
+        },
+        {
+          "value": "TO",
+          "description": ""
+        },
+        {
+          "value": "TT",
+          "description": ""
+        },
+        {
+          "value": "TN",
+          "description": ""
+        },
+        {
+          "value": "TC",
+          "description": ""
+        },
+        {
+          "value": "TM",
+          "description": ""
+        },
+        {
+          "value": "TR",
+          "description": ""
+        },
+        {
+          "value": "TV",
+          "description": ""
+        },
+        {
+          "value": "UA",
+          "description": ""
+        },
+        {
+          "value": "UG",
+          "description": ""
+        },
+        {
+          "value": "UY",
+          "description": ""
+        },
+        {
+          "value": "UZ",
+          "description": ""
+        },
+        {
+          "value": "VU",
+          "description": ""
+        },
+        {
+          "value": "VA",
+          "description": ""
+        },
+        {
+          "value": "VE",
+          "description": ""
+        },
+        {
+          "value": "VN",
+          "description": ""
+        },
+        {
+          "value": "VG",
+          "description": ""
+        },
+        {
+          "value": "VI",
+          "description": ""
+        },
+        {
+          "value": "WF",
+          "description": ""
+        },
+        {
+          "value": "YE",
+          "description": ""
+        },
+        {
+          "value": "DJ",
+          "description": ""
+        },
+        {
+          "value": "ZM",
+          "description": ""
+        },
+        {
+          "value": "ZW",
+          "description": ""
+        },
+        {
+          "value": "QU",
+          "description": ""
+        },
+        {
+          "value": "XB",
+          "description": ""
+        },
+        {
+          "value": "XU",
+          "description": ""
+        },
+        {
+          "value": "XN",
+          "description": ""
+        }
+      ]
+    },
+    "EstadoRegistroSFType": {
+      "name": "EstadoRegistroSFType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "Correcta",
+          "description": "El registro se ha almacenado sin errores"
+        },
+        {
+          "value": "AceptadaConErrores",
+          "description": "El registro que se ha almacenado tiene algunos errores. Ver detalle del error"
+        },
+        {
+          "value": "Anulada",
+          "description": "El registro almacenado ha sido anulado"
+        }
+      ]
+    },
+    "ErrorDetalleType": {
+      "name": "ErrorDetalleType",
+      "base": "integer",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": []
+    },
+    "CalificacionOperacionType": {
+      "name": "CalificacionOperacionType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S1",
+          "description": "OPERACIÓN SUJETA Y NO EXENTA - SIN INVERSIÓN DEL SUJETO PASIVO."
+        },
+        {
+          "value": "S2",
+          "description": "OPERACIÓN SUJETA Y NO EXENTA - CON INVERSIÓN DEL SUJETO PASIVO"
+        },
+        {
+          "value": "N1",
+          "description": "OPERACIÓN NO SUJETA ARTÍCULO 7, 14, OTROS."
+        },
+        {
+          "value": "N2",
+          "description": "OPERACIÓN NO SUJETA POR REGLAS DE LOCALIZACIÓN"
+        }
+      ]
+    },
+    "SiNoType": {
+      "name": "SiNoType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "Numerico4Type": {
+      "name": "Numerico4Type",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": "\\d{1,4}",
+      "enumerations": []
+    },
+    "CuponType": {
+      "name": "CuponType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        },
+        {
+          "value": "N",
+          "description": ""
+        }
+      ]
+    },
+    "IndicadorRepresentanteType": {
+      "name": "IndicadorRepresentanteType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "S",
+          "description": ""
+        }
+      ]
+    },
+    "ImpuestoType": {
+      "name": "ImpuestoType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "01",
+          "description": "Impuesto sobre el Valor Añadido (IVA)"
+        },
+        {
+          "value": "02",
+          "description": "Impuesto sobre la Producción, los Servicios y la Importación (IPSI) de Ceuta y Melilla"
+        },
+        {
+          "value": "03",
+          "description": "Impuesto General Indirecto Canario (IGIC)"
+        },
+        {
+          "value": "05",
+          "description": "Otros"
+        }
+      ]
+    },
+    "TipoOperacionType": {
+      "name": "TipoOperacionType",
+      "base": "string",
+      "documentation": "",
+      "length": null,
+      "minLength": null,
+      "maxLength": null,
+      "pattern": null,
+      "enumerations": [
+        {
+          "value": "Alta",
+          "description": "La operación realizada ha sido un alta"
+        },
+        {
+          "value": "Anulacion",
+          "description": "La operación realizada ha sido una anulación"
+        }
+      ]
+    }
+  }
+}

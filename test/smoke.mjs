@@ -54,13 +54,13 @@ try {
   assert.equal(init.serverInfo.name, "verifactu-mcp");
 
   const tools = await rpc("tools/list");
-  assert.equal(tools.tools.length, 8, `Expected 8 tools, got ${tools.tools.length}`);
+  assert.equal(tools.tools.length, 10, `Expected 10 tools, got ${tools.tools.length}`);
 
   const prompts = await rpc("prompts/list");
   assert.equal(prompts.prompts.length, 2, `Expected 2 prompts, got ${prompts.prompts.length}`);
 
   const resources = await rpc("resources/list");
-  assert.ok(resources.resources.length >= 3, "Expected at least 3 static resources");
+  assert.ok(resources.resources.length >= 4, "Expected at least 4 static resources");
 
   // Test FAQ search
   const faqRes = await rpc("tools/call", {
@@ -119,6 +119,22 @@ try {
   // Test dynamic resource read
   const resRead = await rpc("resources/read", { uri: "verifactu://faqs/14" });
   assert.ok(resRead.contents[0].text.includes("FAQ-14"));
+
+  // Test codelist lookup (XSD + DsRegistroVeriFactu)
+  const codeRes = await rpc("tools/call", {
+    name: "lookup_verifactu_codelist",
+    arguments: { query: "TipoFactura" },
+  });
+  const codeJson = JSON.parse(codeRes.content[0].text);
+  assert.ok(codeJson.xsd_matches_count >= 1, "Expected XSD matches for TipoFactura");
+
+  // Test XSD field validation
+  const xsdRes = await rpc("tools/call", {
+    name: "check_verifactu_xsd_field",
+    arguments: { type_name: "ClaveTipoFacturaType", value: "F1" },
+  });
+  const xsdJson = JSON.parse(xsdRes.content[0].text);
+  assert.equal(xsdJson.valid, true);
 
   console.log(
     `[PASS] verifactu-mcp v${init.serverInfo.version}: ${tools.tools.length} tools, ${prompts.prompts.length} prompts, ${resources.resources.length} static resources + verifactu://faqs/{number} verified.`
