@@ -1,0 +1,450 @@
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  calculateVerifactuHash,
+  checkSifArchitecture,
+  generateDeclaracionResponsable,
+  generateVerifactuQrUrl,
+  getVerifactuDeadlines,
+  resolveInvoiceErrorProcedure,
+  validateInvoiceBreakdown,
+} from "./verifactuCore.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = join(__dirname, "..", "data");
+
+interface FaqItem {
+  number: number;
+  id: string;
+  title: string;
+  category: string;
+  content: string;
+}
+
+interface FaqsDataset {
+  source: string;
+  url: string;
+  version: string;
+  date: string;
+  total_faqs: number;
+  periodo_transitorio: string;
+  faqs: FaqItem[];
+}
+
+const faqsData: FaqsDataset = JSON.parse(
+  readFileSync(join(DATA_DIR, "faqs.json"), "utf-8")
+) as FaqsDataset;
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+const server = new McpServer({
+  name: "verifactu-mcp",
+  version: "1.0.0",
+});
+
+// 1. search_verifactu_faqs
+server.tool(
+  "search_verifactu_faqs",
+  "Busca en las 27 Aclaraciones oficiales de la AEAT para desarrolladores de VERI*FACTU / RRSIF (v1.4, 14/12/2026) por palabra clave, categoría o número de FAQ.",
+  {
+    query: z.string().optional().describe("Palabras clave a buscar (ej. 'rectificativa', 'encadenamiento', 'QR', 'Canarias', 'borrador')."),
+    faq_number: z.number().int().min(1).max(27).optional().describe("Número exacto de FAQ (1 a 27)."),
+    category: z
+      .string()
+      .optional()
+      .describe("Categoría opcional (plazos, arquitectura_sif, identificacion_sif, numeracion, certificacion, borradores, responsabilidad, encadenamiento, representacion, errores_rectificacion, importes_impuestos, canarias_igic, criterio_caja, facturas_simplificadas, impuestos_claves)."),
+    include_full_text: z.boolean().optional().default(false).describe("Si es true devuelve el texto íntegro de cada FAQ encontrada."),
+  },
+  async ({ query, faq_number, category, include_full_text }) => {
+    let matches = faqsData.faqs;
+
+    if (faq_number !== undefined) {
+      matches = matches.filter((f) => f.number === faq_number);
+    }
+    if (category) {
+      const catNorm = normalizeText(category);
+      matches = matches.filter((f) => normalizeText(f.category).includes(catNorm));
+    }
+    if (query && query.trim().length > 0) {
+      const terms = normalizeText(query).split(/\s+/).filter(Boolean);
+      matches = matches
+        .map((f) => {
+          const hayTitle = normalizeText(f.title);
+          const hayBody = normalizeText(f.content);
+          let score = 0;
+          for (const t of terms) {
+            if (hayTitle.includes(t)) score += 5;
+            if (hayBody.includes(t)) score += 2;
+          }
+          return { faq: f, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.faq);
+    }
+
+    const results = matches.slice(0, 10).map((f) => ({
+      id: f.id,
+      number: f.number,
+      category: f.category,
+      title: f.title,
+      excerpt: include_full_text || faq_number !== undefined ? f.content : `${f.content.slice(0, 600)}${f.content.length > 600 ? "..." : ""}`,
+    }));
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              source: faqsData.source,
+              version: faqsData.version,
+              date: faqsData.date,
+              total_matches: matches.length,
+              returned: results.length,
+              results,
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+// 2. get_verifactu_deadlines
+server.tool(
+  "get_verifactu_deadlines",
+  "Devuelve los plazos legales vigentes de VERI*FACTU / RD 1007/2023 actualizados con el RD-ley 43/2026 (obligatoriedad 06/10/2028), puesta en producción AEAT (23/04/2025) y reglas de conservación.",
+  {},
+  async () => ({
+    content: [{ type: "text", text: JSON.stringify(getVerifactuDeadlines(), null, 2) }],
+  })
+);
+
+// 3. calculate_verifactu_hash
+server.tool(
+  "calculate_verifactu_hash",
+  "Calcula y/o verifica de forma determinista la huella SHA-256 oficial de un Registro de Facturación de Alta o Anulación según OM HAC/1177/2024.",
+  {
+    record_type: z.enum(["alta", "anulacion"]).describe("Tipo de registro: 'alta' o 'anulacion'."),
+    id_emisor_factura: z.string().describe("NIF del emisor de la factura (ej. B12345678)."),
+    num_serie_factura: z.string().describe("Número y serie de la factura (ej. FAC-2026/0001)."),
+    fecha_expedicion_factura: z.string().describe("Fecha de expedición en formato DD-MM-YYYY."),
+    tipo_factura: z.string().optional().describe("Obligatorio para 'alta': F1, F2, R1, R2, R3, R4, R5 o F3."),
+    cuota_total: z.string().optional().describe("Obligatorio para 'alta': cuota total con punto decimal (ej. 21.00)."),
+    importe_total: z.string().optional().describe("Obligatorio para 'alta': importe total del RF con punto decimal (ej. 121.00)."),
+    huella_anterior: z.string().optional().describe("Huella SHA-256 del registro anterior en la cadena (vacío si es el primer registro)."),
+    fecha_hora_huso_gen_registro: z.string().describe("Timestamp ISO-8601 con huso horario (ej. 2026-12-14T23:30:00+01:00)."),
+    expected_hash: z.string().optional().describe("Huella esperada (64 hex) para verificar coincidencia."),
+  },
+  async (args) => {
+    if (args.record_type === "alta") {
+      const result = calculateVerifactuHash(
+        {
+          record_type: "alta",
+          id_emisor_factura: args.id_emisor_factura,
+          num_serie_factura: args.num_serie_factura,
+          fecha_expedicion_factura: args.fecha_expedicion_factura,
+          tipo_factura: args.tipo_factura ?? "F1",
+          cuota_total: args.cuota_total ?? "0.00",
+          importe_total: args.importe_total ?? "0.00",
+          huella_anterior: args.huella_anterior,
+          fecha_hora_huso_gen_registro: args.fecha_hora_huso_gen_registro,
+        },
+        args.expected_hash
+      );
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+
+    const result = calculateVerifactuHash(
+      {
+        record_type: "anulacion",
+        id_emisor_factura: args.id_emisor_factura,
+        num_serie_factura: args.num_serie_factura,
+        fecha_expedicion_factura: args.fecha_expedicion_factura,
+        huella_anterior: args.huella_anterior,
+        fecha_hora_huso_gen_registro: args.fecha_hora_huso_gen_registro,
+      },
+      args.expected_hash
+    );
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  }
+);
+
+// 4. generate_verifactu_qr_url
+server.tool(
+  "generate_verifactu_qr_url",
+  "Genera y valida la URL oficial del código QR tributario de la AEAT (producción o preproducción, VERI*FACTU o NO VERI*FACTU) según OM HAC/1177/2024.",
+  {
+    nif: z.string().describe("NIF del emisor de la factura."),
+    numserie: z.string().describe("Número de serie y factura."),
+    fecha: z.string().describe("Fecha de expedición en formato DD-MM-YYYY."),
+    importe: z.string().describe("Importe total de la factura con punto decimal (ej. 121.00)."),
+    environment: z.enum(["production", "preproduction"]).optional().default("production"),
+    mode: z.enum(["verifactu", "no_verifactu"]).optional().default("verifactu"),
+  },
+  async (args) => ({
+    content: [{ type: "text", text: JSON.stringify(generateVerifactuQrUrl(args), null, 2) }],
+  })
+);
+
+// 5. check_sif_architecture
+server.tool(
+  "check_sif_architecture",
+  "Evalúa la arquitectura de un Sistema Informático de Facturación (SIF) frente a las FAQs AEAT (identificación, multi-componente, multi-tenant, personalización, importación, borradores y representación).",
+  {
+    mode: z.enum(["verifactu", "no_verifactu", "dual"]).describe("Modalidad de operación del SIF."),
+    multi_tenant: z.boolean().describe("Si gestiona facturación de múltiples obligados tributarios (OEF)."),
+    multi_component: z.boolean().describe("Si separa módulos (ej. ERP/TPV + servicio externo de firma/envío)."),
+    customizable_by_client: z.boolean().describe("Si el cliente o terceros pueden personalizar código del SIF."),
+    imports_external_invoices: z.boolean().describe("Si importa facturas generadas en otros sistemas."),
+    uses_drafts_or_proformas: z.boolean().describe("Si maneja borradores, pre-facturas, proformas o albaranes."),
+    submits_on_behalf_of_clients: z.boolean().describe("Si el fabricante/SaaS remite registros a la AEAT en nombre de sus clientes."),
+  },
+  async (args) => ({
+    content: [{ type: "text", text: JSON.stringify(checkSifArchitecture(args), null, 2) }],
+  })
+);
+
+// 6. resolve_invoice_error_procedure
+server.tool(
+  "resolve_invoice_error_procedure",
+  "Determina el procedimiento correcto ante un error de facturación en VERI*FACTU (rectificativa vs. subsanación vs. anulación vs. sustitución F3) citando FAQs 10, 16, 18 y 26.",
+  {
+    scenario: z
+      .enum([
+        "importe_o_base_incorrecta",
+        "destinatario_incorrecto",
+        "factura_emitida_por_error_no_realizada",
+        "error_tecnico_datos_no_fiscales_o_subsanacion",
+        "rappel_descuento_posterior",
+        "sustitucion_factura_simplificada",
+        "borrador_o_proforma_con_error",
+      ])
+      .describe("Escenario de error o modificación."),
+    already_sent_to_aeat: z.boolean().default(true).describe("Si el registro original ya fue remitido a la AEAT."),
+  },
+  async ({ scenario, already_sent_to_aeat }) => ({
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(resolveInvoiceErrorProcedure(scenario, already_sent_to_aeat), null, 2),
+      },
+    ],
+  })
+);
+
+// 7. validate_invoice_breakdown
+server.tool(
+  "validate_invoice_breakdown",
+  "Valida desgloses de impuestos, CuotaTotal e ImporteTotal del Registro de Facturación (incluyendo retenciones IRPF, suplidos, IVA/IGIC/IPSI y criterio de caja) según FAQs 19, 22, 23, 24 y 25.",
+  {
+    tax_territory: z
+      .enum(["peninsula_baleares_iva", "canarias_igic", "ceuta_melilla_ipsi"])
+      .default("peninsula_baleares_iva"),
+    lines: z
+      .array(
+        z.object({
+          base_imponible: z.number(),
+          tipo_impositivo: z.number(),
+          cuota_repercutida: z.number(),
+          recargo_equivalencia: z.number().optional(),
+        })
+      )
+      .min(1),
+    retencion_irpf: z.number().optional(),
+    suplidos: z.number().optional(),
+    declared_cuota_total: z.number(),
+    declared_importe_total: z.number(),
+    criterio_caja: z.boolean().optional(),
+  },
+  async (args) => ({
+    content: [{ type: "text", text: JSON.stringify(validateInvoiceBreakdown(args), null, 2) }],
+  })
+);
+
+// 8. generate_declaracion_responsable
+server.tool(
+  "generate_declaracion_responsable",
+  "Genera una plantilla Markdown lista para completar y firmar de la Declaración Responsable del fabricante del SIF (Art. 13 RD 1007/2023 y Art. 15 OM HAC/1177/2024).",
+  {
+    producer_name: z.string().describe("Razón social o nombre del fabricante del SIF."),
+    producer_nif: z.string().describe("NIF del fabricante."),
+    producer_address: z.string().describe("Dirección postal completa del fabricante."),
+    sif_name: z.string().describe("Nombre comercial del software de facturación."),
+    sif_id: z.string().min(1).max(2).describe("Código identificador del SIF (2 caracteres, ej. 'VF')."),
+    sif_version: z.string().describe("Versión del SIF (ej. '1.0.0')."),
+    only_verifactu: z.boolean().default(true).describe("True si solo opera en modalidad VERI*FACTU."),
+    multi_ot: z.boolean().default(true).describe("True si soporta múltiples obligados tributarios."),
+    signature_place: z.string().describe("Ciudad/lugar de firma."),
+    signature_date: z.string().optional().describe("Fecha de firma YYYY-MM-DD (por defecto hoy)."),
+  },
+  async (args) => ({
+    content: [{ type: "text", text: generateDeclaracionResponsable(args) }],
+  })
+);
+
+// MCP Resources
+server.resource(
+  "verifactu-faqs-catalog",
+  "verifactu://faqs/catalog",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(
+          {
+            source: faqsData.source,
+            version: faqsData.version,
+            date: faqsData.date,
+            total_faqs: faqsData.total_faqs,
+            faqs: faqsData.faqs.map((f) => ({
+              id: f.id,
+              number: f.number,
+              category: f.category,
+              title: f.title,
+            })),
+          },
+          null,
+          2
+        ),
+      },
+    ],
+  })
+);
+
+server.resource(
+  "verifactu-faq-by-number",
+  new ResourceTemplate("verifactu://faqs/{number}", { list: undefined }),
+  async (uri, { number }) => {
+    const num = Number(number);
+    const faq = faqsData.faqs.find((f) => f.number === num);
+    if (!faq) {
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "text/plain",
+            text: `FAQ ${number} no encontrada (rango válido: 1..${faqsData.total_faqs}).`,
+          },
+        ],
+      };
+    }
+    return {
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "text/markdown",
+          text: `# ${faq.id}: ${faq.title}\n\n- **Categoría:** \`${faq.category}\`\n- **Fuente:** ${faqsData.source} (v${faqsData.version}, ${faqsData.date})\n\n${faq.content}\n`,
+        },
+      ],
+    };
+  }
+);
+
+server.resource(
+  "verifactu-deadlines",
+  "verifactu://deadlines",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(getVerifactuDeadlines(), null, 2),
+      },
+    ],
+  })
+);
+
+server.resource(
+  "verifactu-specs-hash-and-qr",
+  "verifactu://specs/hash-and-qr",
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: `# Especificaciones técnicas rápidas VERI*FACTU (Huella SHA-256 y QR)
+
+## 1. Huella SHA-256 — Registro de Alta
+Concatenación exacta (UTF-8, sin espacios adicionales):
+\`\`\`
+IDEmisorFactura=<NIF>&NumSerieFactura=<NUM>&FechaExpedicionFactura=<DD-MM-YYYY>&TipoFactura=<F1|F2|R1..R5|F3>&CuotaTotal=<0.00>&ImporteTotal=<0.00>&Huella=<HUELLA_ANTERIOR_O_VACIO>&FechaHoraHusoGenRegistro=<ISO8601_CON_HUSO>
+\`\`\`
+Hash: **SHA-256 hexadecimal en mayúsculas (64 caracteres)**.
+
+## 2. Huella SHA-256 — Registro de Anulación
+\`\`\`
+IDEmisorFacturaAnulada=<NIF>&NumSerieFacturaAnulada=<NUM>&FechaExpedicionFacturaAnulada=<DD-MM-YYYY>&Huella=<HUELLA_ANTERIOR_O_VACIO>&FechaHoraHusoGenRegistro=<ISO8601_CON_HUSO>
+\`\`\`
+
+## 3. URL del Código QR tributario
+- **Producción VERI*FACTU:** \`https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?nif=...&numserie=...&fecha=DD-MM-YYYY&importe=0.00\`
+- **Preproducción VERI*FACTU:** \`https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?nif=...&numserie=...&fecha=DD-MM-YYYY&importe=0.00\`
+- **NO VERI*FACTU:** sustituir \`ValidarQR\` por \`ValidarQRNoVerifactu\`.
+`,
+      },
+    ],
+  })
+);
+
+// MCP Prompts
+server.prompt(
+  "auditar-sif-verifactu",
+  "Flujo guiado para auditar un repositorio de software de facturación contra RD 1007/2023, OM HAC/1177/2024 y las 27 FAQs oficiales de la AEAT.",
+  {
+    project_description: z.string().optional().describe("Breve descripción del ERP/SaaS de facturación a auditar."),
+  },
+  ({ project_description }) => ({
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: `Audita este sistema de facturación frente a VERI*FACTU (RD 1007/2023, OM HAC/1177/2024 y FAQs AEAT v1.4).${
+            project_description ? `\n\nContexto del proyecto: ${project_description}` : ""
+          }\n\nSigue estos pasos usando las tools de verifactu-mcp:\n1. Consulta los plazos vigentes con \`get_verifactu_deadlines\`.\n2. Evalúa la arquitectura con \`check_sif_architecture\`.\n3. Revisa si hay borradores, importación, rectificativas o multi-OEF usando \`search_verifactu_faqs\`.\n4. Comprueba el cálculo de \`ImporteTotal\`, huella SHA-256 y URL QR con las tools deterministas.\n5. Propón un plan de remediación priorizado y genera el borrador de Declaración Responsable con \`generate_declaracion_responsable\`.`,
+        },
+      },
+    ],
+  })
+);
+
+server.prompt(
+  "validar-encadenamiento-y-qr",
+  "Verifica de forma determinista el encadenamiento SHA-256 de una secuencia de facturas y sus URLs de QR tributario.",
+  {},
+  () => ({
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: "Pídeme los datos de 1 o varias facturas consecutivas (emisor, serie/número, fecha DD-MM-YYYY, tipo, cuota, importe total y timestamp ISO-8601 con huso horario) y valida con `calculate_verifactu_hash`, `validate_invoice_breakdown` y `generate_verifactu_qr_url` que el encadenamiento SHA-256, los importes y los QR cumplen exactamente con OM HAC/1177/2024.",
+        },
+      },
+    ],
+  })
+);
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((err) => {
+  console.error("Fatal error in verifactu-mcp:", err);
+  process.exit(1);
+});

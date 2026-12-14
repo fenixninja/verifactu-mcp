@@ -1,0 +1,46 @@
+{
+  "name": "verifactu-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP 100% local y determinista para VERI*FACTU / RRSIF (RD 1007/2023, OM HAC/1177/2024 y FAQs AEAT v1.4): 8 tools deterministas (hash SHA-256, QR tributario, búsqueda en 27 FAQs, arquitectura SIF, errores/rectificaciones, desgloses, plazos y Declaración Responsable), 4 MCP resources y 2 prompts.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "verifactu-mcp": "dist/index.js"
+  },
+  "homepage": "https://github.com/fenixninja/verifactu-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fenixninja/verifactu-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fenixninja/verifactu-mcp/issues"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node18 --banner:js='#!/usr/bin/env node\nimport { createRequire } from \"module\"; const require = createRequire(import.meta.url);' --outfile=dist/index.js && chmod +x dist/index.js",
+    "start": "node dist/index.js",
+    "test": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "verifactu",
+    "aeat",
+    "rrsif",
+    "rd-1007-2023",
+    "facturacion-electronica",
+    "spain-tax",
+    "fenix-ninja"
+  ],
+  "author": "fenix.ninja",
+  "license": "MIT",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "esbuild": "^0.25.0",
+    "zod": "^3.24.0"
+  }
+}
